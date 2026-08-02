@@ -1,0 +1,402 @@
+[
+{
+"word": "사과",
+"meaning": "빨간색 과일",
+"exampleSentence": "시장에서 빨갛고 맛있는 ___를 샀습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["바나나", "사과", "포도", "딸기"]
+},
+{
+"word": "우유",
+"meaning": "하얀색 마실 것",
+"exampleSentence": "아침에 빵과 함께 하얀색 ___를 마십니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["커피", "콜라", "우유", "주스"]
+},
+{
+"word": "물",
+"meaning": "우리가 매일 마시는 것",
+"exampleSentence": "목이 말라서 ___을 마십니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["물", "밥", "옷", "돈"]
+},
+{
+"word": "밥",
+"meaning": "우리가 매일 먹는 것",
+"exampleSentence": "한국 사람은 매일 ___을 먹습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["빵", "면", "국", "밥"]
+},
+{
+"word": "빵",
+"meaning": "밥 대신 먹는 것",
+"exampleSentence": "밥이 없어서 우유와 ___을 먹었습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["밥", "빵", "물", "약"]
+},
+{
+"word": "커피",
+"meaning": "어른들이 마시는 까만색 마실 것",
+"exampleSentence": "잠을 깨기 위해 따뜻한 ___를 마십니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["우유", "물", "차", "커피"]
+},
+{
+"word": "식당",
+"meaning": "밥을 먹는 곳",
+"exampleSentence": "배가 고파서 ___에 가서 밥을 먹었습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["식당", "병원", "학교", "은행"]
+},
+{
+"word": "버스",
+"meaning": "사람들이 많이 타는 차",
+"exampleSentence": "학교에 갈 때 정류장에서 ___를 탑니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["기차", "버스", "배", "비행기"]
+},
+{
+"word": "기차",
+"meaning": "길고 빠른 차",
+"exampleSentence": "멀리 갈 때 길고 빠른 ___를 탑니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["버스", "비행기", "기차", "자전거"]
+},
+{
+"word": "지하철",
+"meaning": "땅 아래로 가는 기차",
+"exampleSentence": "땅 아래에 있는 역에서 ___을 탑니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["배", "지하철", "버스", "비행기"]
+},
+{
+"word": "병원",
+"meaning": "아플 때 가는 곳",
+"exampleSentence": "감기에 걸려서 ___에 갔습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["학교", "시장", "공원", "병원"]
+},
+{
+"word": "약국",
+"meaning": "약을 사는 곳",
+"exampleSentence": "머리가 아파서 ___에서 약을 샀습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["약국", "은행", "식당", "도서관"]
+},
+{
+"word": "은행",
+"meaning": "돈을 맡기는 곳",
+"exampleSentence": "돈을 찾으러 ___에 갑니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["시장", "약국", "은행", "우체국"]
+},
+{
+"word": "시장",
+"meaning": "물건을 파는 곳",
+"exampleSentence": "어머니가 ___에서 과일과 채소를 샀습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["공원", "시장", "병원", "식당"]
+},
+{
+"word": "공원",
+"meaning": "걷고 쉬는 곳",
+"exampleSentence": "날씨가 좋아서 ___에서 산책을 했습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["은행", "약국", "시장", "공원"]
+},
+{
+"word": "돈",
+"meaning": "물건을 살 때 주는 것",
+"exampleSentence": "물건을 사려면 ___이 필요합니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["돈", "옷", "책", "신발"]
+},
+{
+"word": "옷",
+"meaning": "몸에 입는 것",
+"exampleSentence": "날씨가 추워서 두꺼운 ___을 입었습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["모자", "옷", "가방", "신발"]
+},
+{
+"word": "신발",
+"meaning": "발에 신는 것",
+"exampleSentence": "발이 아파서 편한 ___을 샀습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["가방", "모자", "신발", "안경"]
+},
+{
+"word": "가방",
+"meaning": "책이나 물건을 넣는 것",
+"exampleSentence": "책이 많아서 ___이 무겁습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["신발", "가방", "옷", "돈"]
+},
+{
+"word": "모자",
+"meaning": "머리에 쓰는 것",
+"exampleSentence": "햇빛이 너무 강해서 ___를 썼습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["안경", "바지", "시계", "모자"]
+},
+{
+"word": "책",
+"meaning": "글을 읽는 것",
+"exampleSentence": "도서관에서 재미있는 ___을 빌렸습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["책", "신발", "우산", "사진"]
+},
+{
+"word": "비",
+"meaning": "하늘에서 오는 물",
+"exampleSentence": "하늘에서 ___가 와서 우산을 썼습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["눈", "비", "바람", "구름"]
+},
+{
+"word": "눈",
+"meaning": "겨울에 오는 하얀 것",
+"exampleSentence": "겨울에 하얀 ___이 와서 눈사람을 만들었습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["비", "바람", "눈", "별"]
+},
+{
+"word": "봄",
+"meaning": "날씨가 따뜻한 계절",
+"exampleSentence": "꽃이 많이 피는 따뜻한 ___을 좋아합니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["봄", "여름", "가을", "겨울"]
+},
+{
+"word": "여름",
+"meaning": "날씨가 더운 계절",
+"exampleSentence": "날씨가 더운 ___에는 수영장에 자주 갑니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["겨울", "여름", "봄", "가을"]
+},
+{
+"word": "가을",
+"meaning": "날씨가 시원한 계절",
+"exampleSentence": "단풍이 예쁘고 시원한 ___에 산에 갑니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["여름", "겨울", "가을", "봄"]
+},
+{
+"word": "겨울",
+"meaning": "날씨가 추운 계절",
+"exampleSentence": "날씨가 춥고 눈이 오는 ___이 왔습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["봄", "여름", "가을", "겨울"]
+},
+{
+"word": "친구",
+"meaning": "나하고 친한 사람",
+"exampleSentence": "주말에 ___를 만나서 같이 놀았습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["친구", "선생님", "의사", "경찰"]
+},
+{
+"word": "가족",
+"meaning": "엄마, 아빠 같은 사람",
+"exampleSentence": "우리 ___은 모두 네 명입니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["친구", "가족", "선생님", "학생"]
+},
+{
+"word": "집",
+"meaning": "우리가 자고 쉬는 곳",
+"exampleSentence": "학교가 끝나면 바로 ___으로 갑니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["학교", "회사", "집", "공원"]
+},
+{
+"word": "방",
+"meaning": "집 안에 있는 작은 곳",
+"exampleSentence": "내 ___에는 침대와 책상이 있습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["화장실", "부엌", "거실", "방"]
+},
+{
+"word": "시계",
+"meaning": "시간을 보는 것",
+"exampleSentence": "지금 몇 시인지 ___를 보았습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["시계", "달력", "거울", "사진"]
+},
+{
+"word": "사진",
+"meaning": "카메라로 찍은 것",
+"exampleSentence": "친구들과 함께 카메라로 ___을 찍었습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["그림", "사진", "영화", "편지"]
+},
+{
+"word": "편지",
+"meaning": "글을 써서 보내는 종이",
+"exampleSentence": "고향에 계신 부모님께 ___를 썼습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["노래", "일기", "숙제", "편지"]
+},
+{
+"word": "안경",
+"meaning": "눈에 쓰는 것",
+"exampleSentence": "눈이 안 좋아서 ___을 썼습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["안경", "모자", "신발", "장갑"]
+},
+{
+"word": "바지",
+"meaning": "다리에 입는 옷",
+"exampleSentence": "오늘 예쁜 셔츠와 까만색 ___를 입었습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["치마", "바지", "모자", "양말"]
+},
+{
+"word": "치마",
+"meaning": "여자들이 많이 입는 옷",
+"exampleSentence": "여동생이 예쁜 빨간색 ___를 입었습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["바지", "장갑", "치마", "모자"]
+},
+{
+"word": "과일",
+"meaning": "사과나 포도 같은 것",
+"exampleSentence": "밥을 먹은 후에 사과와 포도 같은 ___을 먹습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["고기", "생선", "채소", "과일"]
+},
+{
+"word": "우산",
+"meaning": "비가 올 때 쓰는 것",
+"exampleSentence": "밖에는 비가 옵니다. ___을 가지고 가세요.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["우산", "지갑", "가방", "안경"]
+},
+{
+"word": "이름",
+"meaning": "사람을 부르는 말",
+"exampleSentence": "처음 만난 사람에게 ___이 무엇인지 물어보았습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["나이", "이름", "직업", "고향"]
+},
+{
+"word": "나이",
+"meaning": "몇 살인지 알려주는 말",
+"exampleSentence": "몇 살인지 알기 위해 ___를 물어보았습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["직업", "고향", "나이", "이름"]
+},
+{
+"word": "아침",
+"meaning": "해가 뜰 때",
+"exampleSentence": "매일 ___ 일곱 시에 일어납니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["아침", "점심", "저녁", "밤"]
+},
+{
+"word": "점심",
+"meaning": "낮에 밥을 먹는 때",
+"exampleSentence": "낮 열두 시에 친구와 함께 ___을 먹었습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["저녁", "점심", "아침", "밤"]
+},
+{
+"word": "저녁",
+"meaning": "해가 질 때",
+"exampleSentence": "일을 다 하고 ___ 여섯 시에 집으로 갑니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["밤", "아침", "저녁", "점심"]
+},
+{
+"word": "밤",
+"meaning": "아주 어두운 때",
+"exampleSentence": "너무 늦은 ___에는 잠을 자야 합니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["점심", "아침", "저녁", "밤"]
+},
+{
+"word": "어제",
+"meaning": "오늘보다 하루 전",
+"exampleSentence": "___는 일요일이었습니다. 오늘은 월요일입니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["어제", "오늘", "내일", "모레"]
+},
+{
+"word": "오늘",
+"meaning": "지금 우리가 있는 날",
+"exampleSentence": "어제는 비가 왔지만, ___은 날씨가 맑습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["내일", "오늘", "어제", "모레"]
+},
+{
+"word": "내일",
+"meaning": "오늘보다 하루 뒤",
+"exampleSentence": "오늘은 월요일입니다. ___은 화요일입니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["어제", "모레", "내일", "오늘"]
+},
+{
+"word": "생일",
+"meaning": "내가 태어난 날",
+"exampleSentence": "친구의 ___이라서 선물을 주었습니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["방학", "주말", "휴일", "생일"]
+},
+{
+"word": "주말",
+"meaning": "토요일과 일요일",
+"exampleSentence": "월요일부터 금요일까지 일하고, ___에는 쉽니다.",
+"difficulty": "common",
+"questionType": "fillBlank",
+"choices": ["평일", "휴일", "방학", "주말"]
+}
+]
