@@ -7,19 +7,32 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "tsx scripts/seedQuestions.ts"
+    "seed": "tsx scripts/seedQuestions.ts",
+    "seed:skills": "tsx scripts/seedSkills.ts",
+    "seed:map": "tsx scripts/seedMap.ts",
+    "seed:equipment": "tsx scripts/seedEquipment.ts",
+    "seed:wordChallenges": "tsx scripts/seedWordChallenges.ts",
+    "ingest-assets": "tsx scripts/ingestCharacterAssets.ts",
+    "ingest-monster-assets": "py scripts/ingest_monster_assets.py",
+    "ingest-tileset-assets": "tsx scripts/ingestTilesetAssets.ts",
+    "ingest-ui-assets": "tsx scripts/ingestUiAssets.ts",
+    "ingest-npc-assets": "tsx scripts/ingestNpcAssets.ts"
   },
   "dependencies": {
     "firebase": "^12.17.0",
     "firebase-admin": "^14.2.0",
     "next": "14.2.35",
+    "phaser": "^3.90.0",
     "react": "^18",
-    "react-dom": "^18"
+    "react-dom": "^18",
+    "sharp": "^0.35.3",
+    "webfontloader": "^1.6.28"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@types/webfontloader": "^1.6.38",
     "dotenv": "^17.4.2",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
