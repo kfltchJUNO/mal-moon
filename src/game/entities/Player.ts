@@ -3,6 +3,7 @@ import { EQUIPMENT_RARITY_COLORS, type EquipmentRarity } from "@/types/equipment
 import { playFootstep } from "@/lib/sfx";
 import type { Gender, HairStyle, EyeShape, CharacterAppearance } from "@/types/character";
 import { allCharacterTextureKeysFor, resolveCharacterTextureKey } from "@/lib/characterLayers";
+import { setImageGlow } from "../glow";
 
 const DEFAULT_APPEARANCE: CharacterAppearance = {
   gender: "male",
@@ -197,16 +198,10 @@ export class Player {
     this.shadow.setPosition(this.sprite.x, this.sprite.y + this.sprite.displayHeight / 2 - 4);
   }
 
-  // postFX(addGlow)는 Phaser 3.60+ WebGL 렌더러 전용 — Canvas 렌더러거나 사각형 placeholder면
-  // postFX 자체가 없어 조용히 건너뛴다.
+  // 칭호 등급 빛 — WebGL 전용(Canvas 렌더러거나 사각형 placeholder면 조용히 건너뜀, glow.ts 참고).
   private applyTitleGlow(rarity: EquipmentRarity | null) {
     if (!(this.sprite instanceof Phaser.GameObjects.Image)) return;
-    const fx = this.sprite.postFX;
-    if (!fx) return;
-    fx.clear();
-    if (rarity) {
-      fx.addGlow(EQUIPMENT_RARITY_COLORS[rarity], TITLE_GLOW_STRENGTH, 0, false);
-    }
+    setImageGlow(this.sprite, rarity ? EQUIPMENT_RARITY_COLORS[rarity] : null, TITLE_GLOW_STRENGTH);
   }
 
   update() {

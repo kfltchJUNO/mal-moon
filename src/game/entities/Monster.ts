@@ -30,15 +30,37 @@ const COMMON_DISPLAY_SCALE = 0.65;
 const MINI_MONSTER_RADIUS = 8;
 const MINI_MONSTER_DISPLAY_SIZE = 28;
 
-// 네임드 몬스터만 은은한 보라 글로우 — 커먼몹/미니몹은 오라 없음(CLAUDE.md "몬스터 전투 방식 3계층" 참고)
+// 네임드 몬스터만 은은한 보라 오라 — 커먼몹/미니몹은 오라 없음(CLAUDE.md "몬스터 전투 방식 3계층" 참고)
 export const NAMED_MONSTER_GLOW_COLOR = 0xc084fc;
-const NAMED_MONSTER_GLOW_STRENGTH = 2;
+
+// 21단계(렉 개선): 예전엔 네임드마다 postFX 글로우를 걸었는데, postFX는 물체마다 캔버스 전체 크기로
+// 한 번 더 그려서 네임드가 여러 마리 보이면 무거웠다. 한 번만 만들어 두는 방사형 그라데이션 그림을
+// 몬스터 뒤에 까는 방식으로 바꿔 매 프레임 추가 계산이 없다.
+const NAMED_AURA_TEXTURE_KEY = "named-monster-aura";
+const NAMED_AURA_TEXTURE_SIZE = 128;
+const NAMED_AURA_DISPLAY_SIZE = DISPLAY_SIZE * 1.7;
+
+function ensureNamedAuraTexture(scene: Phaser.Scene) {
+  if (scene.textures.exists(NAMED_AURA_TEXTURE_KEY)) return;
+  const canvas = scene.textures.createCanvas(NAMED_AURA_TEXTURE_KEY, NAMED_AURA_TEXTURE_SIZE, NAMED_AURA_TEXTURE_SIZE);
+  if (!canvas) return;
+  const ctx = canvas.getContext();
+  const half = NAMED_AURA_TEXTURE_SIZE / 2;
+  const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
+  gradient.addColorStop(0, "rgba(192,132,252,0.55)");
+  gradient.addColorStop(0.55, "rgba(192,132,252,0.25)");
+  gradient.addColorStop(1, "rgba(192,132,252,0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, NAMED_AURA_TEXTURE_SIZE, NAMED_AURA_TEXTURE_SIZE);
+  canvas.refresh();
+}
 
 export class Monster {
   scene: Phaser.Scene;
   config: MonsterConfig;
   sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | Phaser.GameObjects.Arc;
   private patrolTween?: Phaser.Tweens.Tween;
+  private aura: Phaser.GameObjects.Image | null = null;
 
   constructor(scene: Phaser.Scene, config: MonsterConfig) {
     this.scene = scene;
@@ -67,7 +89,12 @@ export class Monster {
       image.setScale(scale);
       this.sprite = image;
       if (config.monsterTier === "named") {
-        image.postFX?.addGlow(NAMED_MONSTER_GLOW_COLOR, NAMED_MONSTER_GLOW_STRENGTH, 0, false);
+        ensureNamedAuraTexture(scene);
+        if (scene.textures.exists(NAMED_AURA_TEXTURE_KEY)) {
+          this.aura = scene.add
+            .image(config.x, config.y, NAMED_AURA_TEXTURE_KEY)
+            .setDisplaySize(NAMED_AURA_DISPLAY_SIZE, NAMED_AURA_DISPLAY_SIZE);
+        }
       }
       // 대규모 확장 2단계: grayscale-field 신규 아트 없이 기존 beginner 텍스처를 재사용하되,
       // 회색 틴트로 시각적으로 구분(Player.ts의 tintColor 패턴과 동일).
@@ -117,8 +144,22 @@ export class Monster {
     }
   }
 
+  // 오라가 몬스터를 따라다니며 바로 뒤에 그려지도록 — FieldScene의 Y-정렬 직후 매 프레임 호출.
+  syncAura() {
+    if (!this.aura) return;
+    this.aura.setPosition(this.sprite.x, this.sprite.y).setDepth(this.sprite.depth - 0.5);
+  }
+
+  // 화면에서 멀리 떨어진 몬스터는 순찰 이동을 멈춰 둔다(렉 개선) — 다시 가까워지면 이어서 움직인다.
+  setPatrolActive(active: boolean) {
+    if (!this.patrolTween) return;
+    if (active && this.patrolTween.isPaused()) this.patrolTween.resume();
+    else if (!active && !this.patrolTween.isPaused()) this.patrolTween.pause();
+  }
+
   destroy() {
     this.patrolTween?.stop();
+    this.aura?.destroy();
     this.sprite.destroy();
   }
 }

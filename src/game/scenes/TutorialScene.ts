@@ -6,6 +6,8 @@ import {
   readOutfitTierFromRegistry,
 } from "../entities/Player";
 import { GAME_HEIGHT, GAME_WIDTH } from "../constants";
+import { setupWorldCamera, applyCrispFilter } from "../camera";
+import { cameraView, ensureHudRunning, type HudSnapshot, type HudSource } from "../hud";
 import { playBgm } from "@/lib/bgm";
 import type { CharacterAppearance } from "@/types/character";
 import type { NpcDialoguePayload } from "@/types/dialogue";
@@ -56,13 +58,13 @@ const GUIDE_MESSAGES = [
   "오래전 먹물 불가사리가 사람들의 말을 삼켜버려서, 세상 곳곳에 말문이 막히는 '백지화 현상'이 퍼지고 있어.",
   "그런데 네 눈동자 속에서 '훈민의 눈'이 깨어났어 — 몬스터 몸에 새겨진 자모음을 알아볼 수 있는 특별한 힘이야.",
   "방향키/WASD로 자유롭게 움직일 수 있어요.",
-  "F 키로 몬스터나 마을 사람들과 상호작용할 수 있어요. (몬스터는 '싸우기', NPC는 '상호작용')",
+  "F 키로 몬스터나 마을 사람들과 상호작용할 수 있어요. (몬스터는 '싸우기', NPC는 '이야기하기')",
   "전투에서는 정답을 맞히면 공격, 제한시간의 절반 안에 맞히면 크리티컬이 터져요.",
   "몬스터를 물리치면 몸에 새겨진 자모를 얻을 수 있어. 자모를 모아 J 키를 누르면 자모 패널에서 잃어버린 단어를 완성할 수 있어!",
   "이제 위쪽 포탈로 첫마을에 가볼까요?",
 ];
 
-export class TutorialScene extends Phaser.Scene {
+export class TutorialScene extends Phaser.Scene implements HudSource {
   private player!: Player;
   private jamobiSprite!: Phaser.GameObjects.Sprite;
   private interactHint!: Phaser.GameObjects.Text;
@@ -91,6 +93,7 @@ export class TutorialScene extends Phaser.Scene {
   }
 
   create() {
+    applyCrispFilter(this, TILESET_KEY);
     const map = this.make.tilemap({ data: buildTutorialMapData(), tileWidth: TILE_SIZE, tileHeight: TILE_SIZE });
     const tileset = map.addTilesetImage(TILESET_KEY, TILESET_KEY, TILE_SIZE, TILE_SIZE, 0, 0);
     if (tileset) map.createLayer(0, tileset, 0, 0);
@@ -100,6 +103,8 @@ export class TutorialScene extends Phaser.Scene {
     const appearance = readCharacterAppearanceFromRegistry(this);
     this.playerAppearance = appearance;
     this.player = new Player(this, PLAYER_SPAWN_X, PLAYER_SPAWN_Y, appearance, readOutfitTierFromRegistry(this));
+    setupWorldCamera(this, this.player.sprite, GAME_WIDTH, GAME_HEIGHT);
+    ensureHudRunning(this);
 
     this.jamobiSprite = this.add
       .sprite(GUIDE_X, GUIDE_Y, JAMOBI_SPRITESHEET_KEY, 0)
@@ -139,24 +144,16 @@ export class TutorialScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(1);
 
-    this.add.text(
-      16,
-      16,
-      "튜토리얼 — 방향키/WASD로 이동, F로 자모비와 대화",
-      createTextStyle({
-        fontSize: "14px",
-        color: "#ffffff",
-      })
-    );
-
+    // 화면 고정 안내 문구는 HudScene이 그린다(getHudSnapshot 참고).
+    // F키 안내는 자모비 발밑 아래 — 머리 위 이름표를 가리지 않게.
     this.interactHint = this.add
       .text(
         GUIDE_X,
-        GUIDE_Y - JAMOBI_DISPLAY_HEIGHT / 2 - 30,
-        "F: 상호작용",
-        createTextStyle({ fontSize: "12px", color: "#ffe066" })
+        GUIDE_Y + JAMOBI_DISPLAY_HEIGHT / 2 + 6,
+        "F: 이야기하기",
+        createTextStyle({ fontSize: "12px", color: "#ffe066", stroke: "#000000", strokeThickness: 3 })
       )
-      .setOrigin(0.5, 1)
+      .setOrigin(0.5, 0)
       .setDepth(1000)
       .setVisible(false);
 
@@ -174,6 +171,24 @@ export class TutorialScene extends Phaser.Scene {
     this.player.sprite.setDepth(DYNAMIC_DEPTH_BASE + this.player.sprite.y);
     this.updateInteractHint();
     this.checkPortal();
+  }
+
+  getHudSnapshot(): HudSnapshot | null {
+    if (!this.player) return null;
+    return {
+      title: "튜토리얼",
+      hint: "방향키/WASD로 이동 · F: 자모비와 대화 · 위쪽 포탈로 첫마을",
+      groundColor: 0x3f7a35,
+      worldWidth: GAME_WIDTH,
+      worldHeight: GAME_HEIGHT,
+      player: { x: this.player.sprite.x, y: this.player.sprite.y },
+      view: cameraView(this),
+      markers: [
+        { kind: "npc", x: GUIDE_X, y: GUIDE_Y },
+        { kind: "portal", x: PORTAL_X, y: PORTAL_Y, width: PORTAL_WIDTH, height: PORTAL_HEIGHT },
+      ],
+      banner: null,
+    };
   }
 
   // 자모비 스프라이트의 원본 텍스처 프레임 크기가 무엇이든(스프라이트시트 128px든, 정지

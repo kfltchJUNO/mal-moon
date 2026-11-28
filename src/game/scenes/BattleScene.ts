@@ -16,6 +16,8 @@ import { TIER_LABELS, type JamoTier } from "@/types/jamo";
 import { EQUIPMENT_RARITY_COLORS, type EquipmentRarity } from "@/types/equipment";
 import { WEAPON_RARITY_VISUALS, weaponTextureKey } from "@/lib/weaponVisuals";
 import { GAME_HEIGHT, GAME_WIDTH } from "../constants";
+import { setupScreenCamera } from "../camera";
+import { setImageGlow } from "../glow";
 import { createTextStyle } from "../textStyle";
 
 type TurnMode = "attack" | "defense";
@@ -157,6 +159,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   create() {
+    setupScreenCamera(this);
     const queue = this.registry.get("queue") as VocabItem[];
     const playerStats = this.registry.get("playerStats") as PlayerStats;
     const traits = (this.registry.get("traits") as Traits) ?? { luck: 0, speed: 0, focus: 0, vitality: 0 };
@@ -214,12 +217,12 @@ export class BattleScene extends Phaser.Scene {
 
     // 네임드 몬스터 은은한 보라 글로우 — 필드의 Monster.ts와 동일 색상(계층 구분 생기면 조건부로 변경)
     if (this.monsterAvatar instanceof Phaser.GameObjects.Image) {
-      this.monsterAvatar.postFX?.addGlow(NAMED_MONSTER_GLOW_COLOR, 2, 0, false);
+      setImageGlow(this.monsterAvatar, NAMED_MONSTER_GLOW_COLOR);
     }
     // 칭호(title) 장착 시 등급별 글로우 — /play page.tsx가 registry.set('equippedTitleRarity', ...)로 흘려보냄
     const titleRarity = this.registry.get("equippedTitleRarity") as EquipmentRarity | null;
     if (titleRarity && this.playerAvatar instanceof Phaser.GameObjects.Image) {
-      this.playerAvatar.postFX?.addGlow(EQUIPMENT_RARITY_COLORS[titleRarity], 2, 0, false);
+      setImageGlow(this.playerAvatar, EQUIPMENT_RARITY_COLORS[titleRarity]);
     }
     // 13단계: 장착한 무기 등급 — 붓 스프라이트/타격 파티클 연출에 사용(미장착 시 커먼 취급).
     this.weaponRarity = (this.registry.get("equippedWeaponRarity") as EquipmentRarity | null) ?? "common";

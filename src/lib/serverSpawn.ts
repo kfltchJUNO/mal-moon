@@ -109,6 +109,12 @@ async function loadAnswerIndex(adminDb: Firestore): Promise<Map<string, Set<stri
   return answers;
 }
 
+// 관리자가 문제를 고친 직후(22단계) 이 서버 인스턴스의 정답 캐시를 비운다 — 다른 인스턴스는 최대
+// CATALOG_CACHE_TTL_MS 뒤에 자연히 갱신된다.
+export function invalidateAnswerCache() {
+  answerCache = null;
+}
+
 export interface AnswerChecker {
   isKnownItem(itemId: string): boolean;
   isCorrect(itemId: string, choice: string | null): boolean;

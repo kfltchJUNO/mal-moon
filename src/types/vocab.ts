@@ -16,6 +16,9 @@ export interface VocabItem {
   choices: string[];
   answer: string;
   contentType?: ContentType; // 기존 문서엔 필드가 없음 — getContentType()으로 "vocab" 기본값 처리
+  // 22단계: 관리자가 훈장님 문제 관리 창에서 숨긴 문제(학생 문제 큐에서 제외). 학생 복습 기록(SRS)이
+  // word로 연결돼 있어 삭제하지 않고 숨긴다. 기존 문서엔 필드 없음 = 보임.
+  hidden?: boolean;
 }
 
 // 기존 문서(필드 없음)를 "vocab"으로 취급하는 정규화 헬퍼 — normalizeUserDoc과 동일 패턴.

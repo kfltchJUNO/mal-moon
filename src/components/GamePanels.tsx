@@ -108,6 +108,9 @@ export default function GamePanels({
         setActivePanel(null);
         return;
       }
+      // 입력칸에 글자를 치는 중이면(훈장님 문제 관리 창 등) 단축키로 패널을 열지 않는다.
+      const target = e.target as HTMLElement | null;
+      if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
       const panel = KEY_TO_PANEL[e.code];
       if (!panel) return;
       setActivePanel((prev) => (prev === panel ? null : panel));

@@ -6,6 +6,8 @@ import {
   readOutfitTierFromRegistry,
 } from "../entities/Player";
 import { GAME_HEIGHT, GAME_WIDTH } from "../constants";
+import { setupWorldCamera, applyCrispFilter } from "../camera";
+import { cameraView, ensureHudRunning, type HudSnapshot, type HudSource, type MinimapMarker } from "../hud";
 import { playBgm } from "@/lib/bgm";
 import type { CharacterAppearance } from "@/types/character";
 import { createTextStyle } from "../textStyle";
@@ -144,11 +146,23 @@ const NPCS: NpcDef[] = [
     y: 460,
     label: "서당 훈장님",
     color: 0x8fd694,
-    dialogue: ["글공부는 꾸준함이 최고니라.", "사냥터에서 몬스터를 물리치며 익히거라."],
+    // 22단계: 두 번째 줄은 학생마다 복습할 단어 수에 따라 달라진다(teacherLines 참고), 관리자는
+    // 대사 대신 문제 관리 창이 열린다.
+    dialogue: ["글공부는 꾸준함이 최고니라."],
     portraitTextureKey: "npc_teacher",
     npcId: "npc_teacher",
   },
 ];
+
+// 22단계: 서당 훈장님 — 관리자에겐 문제 관리 창, 학생에겐 오늘 복습할 단어 수를 알려준다.
+const TEACHER_NPC_ID = "npc_teacher";
+
+function teacherReviewLine(dueCount: number): string {
+  if (dueCount > 0) {
+    return `오늘 복습할 단어가 ${dueCount}개 있구나. 사냥터에서 몬스터를 물리치며 다시 익혀 보거라.`;
+  }
+  return "복습할 단어는 다 익혔구나, 기특하구나. 사냥터에서 새 단어를 만나 보거라.";
+}
 
 // 명예의 전당 표지 — 돌길/NPC/포탈과 안 겹치는 좌하단
 const HALL_OF_FAME_X = 150;
@@ -156,6 +170,8 @@ const HALL_OF_FAME_Y = 530;
 
 // 통합 상호작용(F키) 사거리 — FieldScene의 FORCE_ENGAGE_RANGE_PX와 동일 값
 const INTERACT_RANGE_PX = 60;
+// F키 안내는 대상 발밑 아래에 띄운다 — 머리 위에 두면 이름표를 가린다는 피드백(21단계).
+const INTERACT_HINT_GAP = 6;
 
 // 11단계: 레벨 5/10 복장 선물 이벤트 — 자모비가 플레이어 스폰 근처(NPC/포탈/명예의전당과
 // 안 겹치는 자리)에 나타난다. TutorialScene의 자모비 등장 애니메이션과 완전히 같은 자산/패턴을
@@ -190,7 +206,7 @@ const JAMOBI_GREETINGS = [
 
 type Interactable = { kind: "npc"; npc: NpcDef } | { kind: "hallOfFame" } | { kind: "jamobi" };
 
-export class TownScene extends Phaser.Scene {
+export class TownScene extends Phaser.Scene implements HudSource {
   private player!: Player;
   private portalZone!: Phaser.GameObjects.Rectangle;
   private portalHint!: Phaser.GameObjects.Text;
@@ -244,6 +260,7 @@ export class TownScene extends Phaser.Scene {
   }
 
   create() {
+    applyCrispFilter(this, TILESET_KEY);
     const map = this.make.tilemap({ data: buildTownMapData(), tileWidth: TILE_SIZE, tileHeight: TILE_SIZE });
     const tileset = map.addTilesetImage(TILESET_KEY, TILESET_KEY, TILE_SIZE, TILE_SIZE, 0, 0);
     if (tileset) map.createLayer(0, tileset, 0, 0);
@@ -254,6 +271,8 @@ export class TownScene extends Phaser.Scene {
     this.playerAppearance = appearance;
     this.playerOutfitTier = readOutfitTierFromRegistry(this);
     this.player = new Player(this, PLAYER_SPAWN_X, PLAYER_SPAWN_Y, appearance, this.playerOutfitTier);
+    setupWorldCamera(this, this.player.sprite, GAME_WIDTH, GAME_HEIGHT);
+    ensureHudRunning(this);
 
     NPCS.forEach((npc) => this.createNpc(npc));
     TOWN_PROPS.forEach((prop) => this.createTownProp(prop));
@@ -357,19 +376,10 @@ export class TownScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(DYNAMIC_DEPTH_BASE + HALL_OF_FAME_Y - 1);
 
-    this.add.text(
-      16,
-      16,
-      "방향키/WASD로 이동 — 위쪽 포탈로 사냥터 입장, F로 NPC와 상호작용",
-      createTextStyle({
-        fontSize: "14px",
-        color: "#ffffff",
-      })
-    );
-
+    // 화면 고정 안내 문구는 HudScene이 그린다(getHudSnapshot 참고).
     this.interactHint = this.add
-      .text(0, 0, "F: 상호작용", createTextStyle({ fontSize: "12px", color: "#ffe066" }))
-      .setOrigin(0.5, 1)
+      .text(0, 0, "F: 이야기하기", createTextStyle({ fontSize: "12px", color: "#ffe066", stroke: "#000000", strokeThickness: 3 }))
+      .setOrigin(0.5, 0)
       .setDepth(1000)
       .setVisible(false);
 
@@ -430,6 +440,41 @@ export class TownScene extends Phaser.Scene {
     this.checkAdvancedPortal();
     this.checkMoonlitPortPortal();
     this.updateInteractHint();
+  }
+
+  getHudSnapshot(): HudSnapshot | null {
+    if (!this.player) return null;
+    const markers: MinimapMarker[] = [
+      ...NPCS.map((npc): MinimapMarker => ({ kind: "npc", x: npc.x, y: npc.y })),
+      { kind: "npc", x: JAMOBI_NPC_X, y: JAMOBI_NPC_Y },
+      { kind: "landmark", x: HALL_OF_FAME_X, y: HALL_OF_FAME_Y },
+      { kind: "portal", x: PORTAL_X, y: PORTAL_Y, width: PORTAL_WIDTH, height: PORTAL_HEIGHT },
+      {
+        kind: "portal",
+        x: ADVANCED_PORTAL_X,
+        y: ADVANCED_PORTAL_Y,
+        width: ADVANCED_PORTAL_WIDTH,
+        height: ADVANCED_PORTAL_HEIGHT,
+      },
+      {
+        kind: "portal",
+        x: MOONLIT_PORT_PORTAL_X,
+        y: MOONLIT_PORT_PORTAL_Y,
+        width: MOONLIT_PORT_PORTAL_WIDTH,
+        height: MOONLIT_PORT_PORTAL_HEIGHT,
+      },
+    ];
+    return {
+      title: "첫마을",
+      hint: "방향키/WASD로 이동 · 위쪽 포탈로 사냥터 입장 · F: NPC와 이야기하기",
+      groundColor: 0x3f7a35,
+      worldWidth: GAME_WIDTH,
+      worldHeight: GAME_HEIGHT,
+      player: { x: this.player.sprite.x, y: this.player.sprite.y },
+      view: cameraView(this),
+      markers,
+      banner: null,
+    };
   }
 
   // 12.14단계: portraitTextureKey가 로드돼 있으면(현재 3종 전부) 실제 초상 이미지를 그리고,
@@ -540,16 +585,17 @@ export class TownScene extends Phaser.Scene {
   }
 
   // 사거리 안의 NPC/명예의 전당 표지 중 가장 가까운 대상 하나(둘 다 있으면 더 가까운 쪽 우선)
-  private findNearestInteractable(): { target: Interactable; x: number; y: number } | null {
+  // bottom은 대상 아래쪽 끝의 y — F키 안내를 그 아래에 띄워 머리 위 이름표를 가리지 않게 한다.
+  private findNearestInteractable(): { target: Interactable; x: number; y: number; bottom: number } | null {
     const playerX = this.player.sprite.x;
     const playerY = this.player.sprite.y;
-    let nearest: { target: Interactable; x: number; y: number } | null = null;
+    let nearest: { target: Interactable; x: number; y: number; bottom: number } | null = null;
     let nearestDist = INTERACT_RANGE_PX;
 
     for (const npc of NPCS) {
       const dist = Phaser.Math.Distance.Between(playerX, playerY, npc.x, npc.y);
       if (dist <= nearestDist) {
-        nearest = { target: { kind: "npc", npc }, x: npc.x, y: npc.y };
+        nearest = { target: { kind: "npc", npc }, x: npc.x, y: npc.y, bottom: npc.y + NPC_DISPLAY_HEIGHT / 2 };
         nearestDist = dist;
       }
     }
@@ -561,13 +607,23 @@ export class TownScene extends Phaser.Scene {
       this.hallOfFamePosition.y
     );
     if (hallDist <= nearestDist) {
-      nearest = { target: { kind: "hallOfFame" }, x: this.hallOfFamePosition.x, y: this.hallOfFamePosition.y };
+      nearest = {
+        target: { kind: "hallOfFame" },
+        x: this.hallOfFamePosition.x,
+        y: this.hallOfFamePosition.y,
+        bottom: this.hallOfFamePosition.y + 20, // 표지 사각형 40px의 절반
+      };
       nearestDist = hallDist;
     }
 
     const jamobiDist = Phaser.Math.Distance.Between(playerX, playerY, JAMOBI_NPC_X, JAMOBI_NPC_Y);
     if (jamobiDist <= nearestDist) {
-      nearest = { target: { kind: "jamobi" }, x: JAMOBI_NPC_X, y: JAMOBI_NPC_Y };
+      nearest = {
+        target: { kind: "jamobi" },
+        x: JAMOBI_NPC_X,
+        y: JAMOBI_NPC_Y,
+        bottom: JAMOBI_NPC_Y + JAMOBI_DISPLAY_HEIGHT / 2,
+      };
       nearestDist = jamobiDist;
     }
 
@@ -585,9 +641,8 @@ export class TownScene extends Phaser.Scene {
       return;
     }
     this.interactHint
-      .setText(nearest.target.kind === "hallOfFame" ? "F: 명예의 전당 보기" : "F: 상호작용")
-      .setPosition(nearest.x, nearest.y - 30)
-      .setDepth(DYNAMIC_DEPTH_BASE + nearest.y + 1)
+      .setText(nearest.target.kind === "hallOfFame" ? "F: 명예의 전당 보기" : "F: 이야기하기")
+      .setPosition(nearest.x, nearest.bottom + INTERACT_HINT_GAP)
       .setVisible(true);
   }
 
@@ -607,10 +662,19 @@ export class TownScene extends Phaser.Scene {
     }
 
     const npc = nearest.target.npc;
+    let lines = npc.dialogue;
+    if (npc.npcId === TEACHER_NPC_ID) {
+      // 22단계: 관리자(UX 판단, 실제 권한은 서버가 검증)에겐 문제 관리 창, 학생에겐 복습 안내 대사.
+      if (this.registry.get("isAdmin")) {
+        this.game.events.emit("question-manager-opened");
+        return;
+      }
+      lines = [...npc.dialogue, teacherReviewLine((this.registry.get("dueReviewCount") as number | undefined) ?? 0)];
+    }
     const payload: NpcDialoguePayload = {
       label: npc.label,
       color: npc.color,
-      lines: npc.dialogue,
+      lines,
       playerAppearance: this.playerAppearance,
       playerOutfitTier: this.playerOutfitTier,
       portraitSrc: npc.portraitTextureKey ? `/assets/npcs/${npc.portraitTextureKey}.png` : undefined,

@@ -7,7 +7,8 @@ import type Phaser from "phaser";
 import { onAuthStateChanged } from "firebase/auth";
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
-import { selectDueItems } from "@/lib/srs";
+import { countDueItems, selectDueItems } from "@/lib/srs";
+import { ADMIN_EMAILS } from "@/lib/adminEmails";
 import { applyEquipmentBonus, computeEquipmentBonus } from "@/lib/equipment";
 import { setBgmMuted, setBgmVolume } from "@/lib/bgm";
 import { setSfxMuted, setSfxVolume } from "@/lib/sfx";
@@ -37,6 +38,7 @@ import QuickBattlePanel from "@/components/QuickBattlePanel";
 import IntroCutscene from "@/components/IntroCutscene";
 import HallOfFamePanel from "@/components/panels/HallOfFamePanel";
 import DialoguePanel from "@/components/panels/DialoguePanel";
+import QuestionManagerPanel from "@/components/panels/QuestionManagerPanel";
 import AchievementToast, { type AchievementToastItem } from "@/components/AchievementToast";
 import type { EquipResult } from "@/components/panels/InventoryPanel";
 import type { NpcDialoguePayload } from "@/types/dialogue";
@@ -94,6 +96,9 @@ export default function PlayPage() {
   // undefined = 아직 캐릭터 문서를 못 불러옴, null = 불러왔지만 대기 중인 선물 없음, number = 대기 중
   const [characterPendingOutfitTier, setCharacterPendingOutfitTier] = useState<number | null | undefined>(undefined);
   const [queue, setQueue] = useState<VocabItem[] | null>(null);
+  // 22단계: 서당 훈장님 대사("오늘 복습할 단어가 N개")와 관리자용 문제 관리 창.
+  const [dueReviewCount, setDueReviewCount] = useState(0);
+  const [showQuestionManager, setShowQuestionManager] = useState(false);
   const [userDoc, setUserDoc] = useState<UserDoc | null>(null);
   const [defaultMapId, setDefaultMapId] = useState<string | null>(null);
   const [mapSpawnPoints, setMapSpawnPoints] = useState<MapSpawnPoint[] | null>(null);
@@ -295,7 +300,9 @@ export default function PlayPage() {
         // absoluteBeginner는 조사 넣기/인사말 고르기 + difficulty:"grayscale"인 뜻 맞추기 어휘까지
         // 섞어서 출제, 그 외는 기존 vocab(grayscale 제외)만 — 기존에 시딩된 데이터는 전부 vocab
         // 기본값+grayscale 아닌 difficulty라 standard 유저는 오늘과 100% 동일한 문제 집합을 본다.
+        // 22단계: 관리자가 훈장님 문제 관리 창에서 숨긴 문제는 어느 트랙에도 내지 않는다.
         const filteredItems = items.filter((item) => {
+          if (item.hidden) return false;
           const contentType = getContentType(item);
           if (activeTrack === "absoluteBeginner") {
             return (
@@ -307,6 +314,7 @@ export default function PlayPage() {
           return contentType === "vocab" && item.difficulty !== "grayscale";
         });
         setQueue(selectDueItems(shuffleArray(filteredItems), progressMap, QUEUE_SIZE));
+        setDueReviewCount(countDueItems(filteredItems, progressMap));
         setUserDoc(loadedUserDoc);
         setCharacterGender(appearance.gender);
         setCharacterHairStyle(appearance.hairStyle);
@@ -533,6 +541,40 @@ export default function PlayPage() {
 
   function handleHallOfFameClose() {
     setShowHallOfFame(false);
+    gameInstance?.registry.set("uiPanelOpen", false);
+  }
+
+  // 22단계(서당 훈장님 문제 관리): 훈장님 대사/관리 창이 쓸 값을 registry로 넘긴다. isAdmin은 UX용
+  // 판단일 뿐(관리 창을 열지 일반 대사를 보여줄지) — 실제 문제 조회/저장은 서버 requireAdmin()이 검증한다.
+  useEffect(() => {
+    if (!gameInstance) return;
+    const user = auth.currentUser;
+    const isAdmin =
+      !!user?.email &&
+      ADMIN_EMAILS.includes(user.email) &&
+      user.providerData.some((provider) => provider.providerId === "google.com");
+    gameInstance.registry.set("isAdmin", isAdmin);
+    gameInstance.registry.set("dueReviewCount", dueReviewCount);
+  }, [gameInstance, dueReviewCount]);
+
+  // 관리 창에 글자를 입력하는 동안 Phaser가 WASD/스페이스/방향키를 가로채지(preventDefault) 않도록
+  // 게임 키보드 입력을 잠시 끈다.
+  useEffect(() => {
+    if (!gameInstance) return;
+    const handler = () => {
+      setShowQuestionManager(true);
+      gameInstance.registry.set("uiPanelOpen", true);
+      if (gameInstance.input.keyboard) gameInstance.input.keyboard.enabled = false;
+    };
+    gameInstance.events.on("question-manager-opened", handler);
+    return () => {
+      gameInstance.events.off("question-manager-opened", handler);
+    };
+  }, [gameInstance]);
+
+  function handleQuestionManagerClose() {
+    setShowQuestionManager(false);
+    if (gameInstance?.input.keyboard) gameInstance.input.keyboard.enabled = true;
     gameInstance?.registry.set("uiPanelOpen", false);
   }
 
@@ -837,6 +879,7 @@ export default function PlayPage() {
         <IntroCutscene characterName={getCharacterDisplayName(characterGender)} onClose={handleCutsceneClose} />
       )}
       {showHallOfFame && <HallOfFamePanel onClose={handleHallOfFameClose} />}
+      {showQuestionManager && <QuestionManagerPanel onClose={handleQuestionManagerClose} />}
       {npcDialogue && (
         <DialoguePanel dialogue={npcDialogue} onClose={handleNpcDialogueClose} npcVoiceMap={npcVoiceMap} />
       )}

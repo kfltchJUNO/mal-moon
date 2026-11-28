@@ -58,6 +58,18 @@ export function gradeAnswer(
   };
 }
 
+// 이미 한 번 이상 풀었고 복습 시점(nextReviewDate)이 지난 항목 수 — 훈장님 대사(22단계)에 사용.
+export function countDueItems(
+  items: VocabItem[],
+  progressMap: Record<string, VocabProgress>,
+  now: Date = new Date()
+): number {
+  return items.filter((item) => {
+    const progress = progressMap[item.word];
+    return progress !== undefined && new Date(progress.nextReviewDate).getTime() <= now.getTime();
+  }).length;
+}
+
 // nextReviewDate가 지난 항목 우선, 부족하면 미학습 항목, 그래도 부족하면 나머지로 채움
 export function selectDueItems(
   items: VocabItem[],

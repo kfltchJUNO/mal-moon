@@ -7,7 +7,8 @@ import {
 } from "../entities/Player";
 import type { Monster } from "../entities/Monster";
 import { MonsterSpawner } from "../managers/MonsterSpawner";
-import { GAME_HEIGHT, GAME_WIDTH } from "../constants";
+import { fillCameraBackdrop, setupWorldCamera, applyCrispFilter } from "../camera";
+import { cameraView, ensureHudRunning, type HudSnapshot, type HudSource, type MinimapMarker } from "../hud";
 import { resolveEncounter } from "@/lib/combat";
 import { playBgm } from "@/lib/bgm";
 import { postWithAuth } from "@/lib/apiClient";
@@ -143,6 +144,11 @@ const FORCE_ENGAGE_RANGE_PX = 60;
 // 미니몹 콤보 — 서버(/api/miniMonster/kill)의 실제 판정 윈도우와 동일한 값을 로컬 표시용으로도 사용.
 // 이 타이머는 순수 UX 표시용이라 서버 판정과 약간 어긋나도 무해하다(보상 계산은 항상 서버가 함).
 const MINI_COMBO_WINDOW_MS = 2000;
+
+// 화면 밖 몬스터 순찰 정지(렉 개선) — 카메라 범위에서 이 거리 이상 떨어지면 멈춘다. 순찰 반경(최대 80)보다
+// 넉넉해서, 멈춰 있던 몬스터가 화면에 들어오기 전에 다시 움직이기 시작한다.
+const PATROL_ACTIVE_MARGIN_PX = 160;
+const PATROL_CHECK_INTERVAL_MS = 250;
 const MINI_COMBO_NEAR_MISS_MS = 500;
 
 // 마을 복귀 포탈 — 몬스터 스폰 구역(아래 seedMap.ts의 12개 존)과 안 겹치는 우하단 모서리.
@@ -164,17 +170,25 @@ const INTERMEDIATE_PORTAL_WIDTH = 140;
 const INTERMEDIATE_PORTAL_HEIGHT = 50;
 const INTERMEDIATE_PORTAL_RANGE_PX = 90;
 
-export class FieldScene extends Phaser.Scene {
+// 미니맵 제목/바닥색 — 맵마다 분위기에 맞춘 색(정확한 지형이 아니라 구분용).
+const FIELD_MINIMAP_STYLES: Record<string, { title: string; groundColor: number }> = {
+  "beginner-field": { title: "마을 근교 들판", groundColor: 0x3f7a35 },
+  "grayscale-field": { title: "왕초보 들판", groundColor: 0x5f6b5a },
+  "intermediate-field": { title: "오래된 숲", groundColor: 0x2c4a28 },
+  "advanced-field": { title: "폐허 유적", groundColor: 0x55524a },
+};
+
+export class FieldScene extends Phaser.Scene implements HudSource {
   private player!: Player;
   private spawner!: MonsterSpawner;
   private forceEngageHint!: Phaser.GameObjects.Text;
-  private miniComboText!: Phaser.GameObjects.Text;
   private miniComboCount = 0;
   private miniComboExpiresAt = 0;
   // 킬 연출(트윈) 진행 중인 미니몹이 중복 처치되지 않도록(클릭+접촉이 겹치는 경우 등)
   private killingMonsterIds = new Set<string>();
   // 접촉 중 몬스터별로 조우 판정을 한 번만 굴리기 위한 상태(계속 겹쳐 있어도 매 프레임 재추첨하지 않음)
   private contactedMonsterIds = new Set<string>();
+  private nextPatrolCheckAt = 0;
   private townPortalZone!: Phaser.GameObjects.Rectangle;
   // beginner-field/grayscale-field에서만 생성된다(currentMapId 조건부) — 중급/고급 필드 안에서는 null.
   private intermediatePortalZone: Phaser.GameObjects.Rectangle | null = null;
@@ -224,15 +238,7 @@ export class FieldScene extends Phaser.Scene {
     const currentMapId = (this.registry.get("currentMapId") as string | undefined) ?? "beginner-field";
     const tilesetSpec = resolveFieldTilesetSpec(currentMapId);
 
-    // 원경(패럴랙스 없이 고정 배경, 12.12단계) — 12.16단계로 카메라가 플레이어를 따라 스크롤하게
-    // 되면서, 월드 좌표에 고정된 배경 이미지 한 장으로는 카메라가 멀어지는 순간 화면 빈 곳이
-    // 생긴다 — scrollFactor(0)으로 카메라에 고정해 항상 뷰포트(GAME_WIDTH x GAME_HEIGHT) 전체를
-    // 채우게 한다(패럴랙스는 여전히 다음 단계로 남김, CLAUDE.md 참고). 타일 레이어(depth 0)보다
-    // 뒤에 오도록 depth -1. beginner-field/grayscale-field는 backgroundKey가 없어 그려지지 않는다.
-    if (tilesetSpec.backgroundKey && this.textures.exists(tilesetSpec.backgroundKey)) {
-      this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, tilesetSpec.backgroundKey).setDepth(-1).setScrollFactor(0);
-    }
-
+    applyCrispFilter(this, tilesetSpec.tilesetKey);
     const map = this.make.tilemap({ data: buildFieldMapData(), tileWidth: TILE_SIZE, tileHeight: TILE_SIZE });
     const tileset = map.addTilesetImage(tilesetSpec.tilesetKey, tilesetSpec.tilesetKey, TILE_SIZE, TILE_SIZE, 0, 0);
     if (tileset) map.createLayer(0, tileset, 0, 0);
@@ -242,10 +248,15 @@ export class FieldScene extends Phaser.Scene {
     const appearance = readCharacterAppearanceFromRegistry(this);
     this.player = new Player(this, PLAYER_SPAWN_X, PLAYER_SPAWN_Y, appearance, readOutfitTierFromRegistry(this));
 
-    // 12.16단계: 카메라가 월드 경계 안에서 플레이어를 따라 스크롤 — lerp(0.1,0.1)로 살짝 완충을
-    // 줘서 방향 전환 시 카메라가 뚝뚝 끊기지 않고 부드럽게 따라오게 한다.
-    this.cameras.main.setBounds(0, 0, FIELD_WORLD_WIDTH, FIELD_WORLD_HEIGHT);
-    this.cameras.main.startFollow(this.player.sprite, true, 0.1, 0.1);
+    // 12.16단계: 카메라가 월드 경계 안에서 플레이어를 따라 스크롤(21단계부터 확대 포함, camera.ts).
+    setupWorldCamera(this, this.player.sprite, FIELD_WORLD_WIDTH, FIELD_WORLD_HEIGHT);
+    ensureHudRunning(this);
+
+    // 원경(패럴랙스 없이 고정 배경, 12.12단계) — 카메라에 고정해 항상 화면 전체를 채운다.
+    // 타일 레이어(depth 0)보다 뒤(depth -1). beginner-field/grayscale-field는 backgroundKey가 없다.
+    if (tilesetSpec.backgroundKey && this.textures.exists(tilesetSpec.backgroundKey)) {
+      fillCameraBackdrop(this, this.add.image(0, 0, tilesetSpec.backgroundKey).setDepth(-1));
+    }
 
     const spawnPoints = (this.registry.get("mapSpawnPoints") as MapSpawnPoint[]) ?? [];
     this.spawner = new MonsterSpawner(this, spawnPoints);
@@ -253,36 +264,14 @@ export class FieldScene extends Phaser.Scene {
     const bgmKey = (this.registry.get("mapBgmKey") as MapBgmKey) ?? "field_beginner";
     playBgm(bgmKey);
 
-    // 12.16단계: 카메라가 스크롤하므로, 화면에 고정돼야 하는 HUD 텍스트는 scrollFactor(0)으로
-    // 월드 스크롤과 무관하게 뷰포트에 붙여둔다(몬스터 머리 위 안내처럼 월드 좌표를 따라가야 하는
-    // 텍스트는 그대로 기본 scrollFactor=1 유지).
-    this.add
-      .text(
-        16,
-        16,
-        "방향키/WASD로 이동 — 몬스터에 닿으면 전투력에 따라 반응합니다",
-        createTextStyle({
-          fontSize: "14px",
-          color: "#ffffff",
-        })
-      )
-      .setScrollFactor(0);
+    // 화면 고정 안내 문구와 미니몹 콤보 표시는 HudScene이 그린다(getHudSnapshot 참고).
 
     // 사거리 안에 몬스터가 들어왔을 때만 보이는 강제 조우 안내 — 몬스터 머리 위로 매 프레임 위치 갱신
-    // (월드 좌표 기준이라 scrollFactor 기본값 그대로 둬야 카메라 스크롤을 따라간다)
     this.forceEngageHint = this.add
       .text(0, 0, "F: 강제로 싸움 걸기", createTextStyle({ fontSize: "12px", color: "#ffe066" }))
       .setOrigin(0.5, 1)
       .setDepth(1000)
       .setVisible(false);
-
-    // 미니몹 콤보 표시(순수 UX용, 실제 보상 계산은 서버) — 화면 상단 고정
-    this.miniComboText = this.add
-      .text(GAME_WIDTH / 2, 50, "", createTextStyle({ fontSize: "16px", color: "#ffe066", fontStyle: "bold" }))
-      .setOrigin(0.5)
-      .setDepth(1000)
-      .setVisible(false)
-      .setScrollFactor(0);
 
     // 마을 복귀 포탈(7단계 왕복 이동) — TownScene 포탈과 동일한 접촉 판정 방식
     this.townPortalZone = this.add
@@ -336,12 +325,12 @@ export class FieldScene extends Phaser.Scene {
     });
   }
 
-  update() {
+  update(time: number) {
     this.player.update();
     this.checkEncounters();
     this.updateYSort();
+    this.updatePatrolActivity(time);
     this.updateForceEngageHint();
-    this.updateMiniComboDisplay();
     this.checkTownPortal();
     this.checkIntermediatePortal();
   }
@@ -398,6 +387,23 @@ export class FieldScene extends Phaser.Scene {
     this.player.sprite.setDepth(DYNAMIC_DEPTH_BASE + this.player.sprite.y);
     for (const monster of this.spawner.getAll()) {
       monster.sprite.setDepth(DYNAMIC_DEPTH_BASE + monster.sprite.y);
+      monster.syncAura();
+    }
+  }
+
+  // 21단계(렉 개선): 화면(카메라 범위)에서 여유 거리보다 멀리 떨어진 몬스터는 순찰 이동을 멈춘다.
+  // 매 프레임이 아니라 일정 간격으로만 확인한다.
+  private updatePatrolActivity(time: number) {
+    if (time < this.nextPatrolCheckAt) return;
+    this.nextPatrolCheckAt = time + PATROL_CHECK_INTERVAL_MS;
+    const view = this.cameras.main.worldView;
+    const left = view.x - PATROL_ACTIVE_MARGIN_PX;
+    const right = view.right + PATROL_ACTIVE_MARGIN_PX;
+    const top = view.y - PATROL_ACTIVE_MARGIN_PX;
+    const bottom = view.bottom + PATROL_ACTIVE_MARGIN_PX;
+    for (const monster of this.spawner.getAll()) {
+      const { x, y } = monster.sprite;
+      monster.setPatrolActive(x >= left && x <= right && y >= top && y <= bottom);
     }
   }
 
@@ -556,19 +562,50 @@ export class FieldScene extends Phaser.Scene {
     const now = this.time.now;
     this.miniComboCount = now <= this.miniComboExpiresAt ? this.miniComboCount + 1 : 1;
     this.miniComboExpiresAt = now + MINI_COMBO_WINDOW_MS;
-    this.miniComboText.setText(`콤보 x${this.miniComboCount}`).setColor("#ffe066").setVisible(true);
   }
 
-  private updateMiniComboDisplay() {
-    if (!this.miniComboText.visible) return;
+  // 미니몹 콤보 표시(순수 UX용, 실제 보상 계산은 서버). 니어미스 연출: 콤보가 곧 끊길 때 경고색.
+  private miniComboBanner(): HudSnapshot["banner"] {
     const remaining = this.miniComboExpiresAt - this.time.now;
-    if (remaining <= 0) {
-      this.miniComboText.setVisible(false);
-      this.miniComboCount = 0;
-      return;
+    if (this.miniComboCount === 0 || remaining <= 0) return null;
+    return {
+      text: `콤보 x${this.miniComboCount}`,
+      color: remaining <= MINI_COMBO_NEAR_MISS_MS ? "#ff6b6b" : "#ffe066",
+    };
+  }
+
+  getHudSnapshot(): HudSnapshot | null {
+    if (!this.player || !this.spawner) return null;
+    const currentMapId = (this.registry.get("currentMapId") as string | undefined) ?? "beginner-field";
+    const style = FIELD_MINIMAP_STYLES[currentMapId] ?? FIELD_MINIMAP_STYLES["beginner-field"];
+
+    const markers: MinimapMarker[] = this.spawner.getAll().map((monster) => ({
+      kind: monster.config.monsterTier,
+      x: monster.sprite.x,
+      y: monster.sprite.y,
+    }));
+    markers.push({ kind: "portal", x: TOWN_PORTAL_X, y: TOWN_PORTAL_Y, width: TOWN_PORTAL_WIDTH, height: TOWN_PORTAL_HEIGHT });
+    if (this.intermediatePortalZone) {
+      markers.push({
+        kind: "portal",
+        x: INTERMEDIATE_PORTAL_X,
+        y: INTERMEDIATE_PORTAL_Y,
+        width: INTERMEDIATE_PORTAL_WIDTH,
+        height: INTERMEDIATE_PORTAL_HEIGHT,
+      });
     }
-    // 니어미스 연출: 콤보가 곧 끊길 때 경고색으로 전환해 긴장감을 준다
-    this.miniComboText.setColor(remaining <= MINI_COMBO_NEAR_MISS_MS ? "#ff6b6b" : "#ffe066");
+
+    return {
+      title: style.title,
+      hint: "방향키/WASD로 이동 · 몬스터에 닿으면 전투 · F: 강제로 싸움 걸기",
+      groundColor: style.groundColor,
+      worldWidth: FIELD_WORLD_WIDTH,
+      worldHeight: FIELD_WORLD_HEIGHT,
+      player: { x: this.player.sprite.x, y: this.player.sprite.y },
+      view: cameraView(this),
+      markers,
+      banner: this.miniComboBanner(),
+    };
   }
 
   private handleBattleEnded = (payload: BattleEndedPayload) => {

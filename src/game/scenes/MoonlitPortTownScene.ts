@@ -6,6 +6,8 @@ import {
   readOutfitTierFromRegistry,
 } from "../entities/Player";
 import { GAME_HEIGHT, GAME_WIDTH } from "../constants";
+import { setupWorldCamera, applyCrispFilter } from "../camera";
+import { cameraView, ensureHudRunning, type HudSnapshot, type HudSource, type MinimapMarker } from "../hud";
 import { playBgm } from "@/lib/bgm";
 import type { CharacterAppearance } from "@/types/character";
 import { createTextStyle } from "../textStyle";
@@ -103,7 +105,7 @@ const NPCS: NpcDef[] = [
   },
 ];
 
-export class MoonlitPortTownScene extends Phaser.Scene {
+export class MoonlitPortTownScene extends Phaser.Scene implements HudSource {
   private player!: Player;
   private returnPortalZone!: Phaser.GameObjects.Rectangle;
   private interactHint!: Phaser.GameObjects.Text;
@@ -123,6 +125,7 @@ export class MoonlitPortTownScene extends Phaser.Scene {
   }
 
   create() {
+    applyCrispFilter(this, TILESET_KEY);
     const map = this.make.tilemap({ data: buildMoonlitPortMapData(), tileWidth: TILE_SIZE, tileHeight: TILE_SIZE });
     const tileset = map.addTilesetImage(TILESET_KEY, TILESET_KEY, TILE_SIZE, TILE_SIZE, 0, 0);
     if (tileset) map.createLayer(0, tileset, 0, 0);
@@ -133,6 +136,8 @@ export class MoonlitPortTownScene extends Phaser.Scene {
     this.playerAppearance = appearance;
     this.playerOutfitTier = readOutfitTierFromRegistry(this);
     this.player = new Player(this, PLAYER_SPAWN_X, PLAYER_SPAWN_Y, appearance, this.playerOutfitTier);
+    setupWorldCamera(this, this.player.sprite, GAME_WIDTH, GAME_HEIGHT);
+    ensureHudRunning(this);
 
     NPCS.forEach((npc) => this.createNpc(npc));
 
@@ -159,16 +164,10 @@ export class MoonlitPortTownScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setDepth(1);
 
-    this.add.text(
-      16,
-      16,
-      "방향키/WASD로 이동 — 위쪽 포탈로 첫마을 복귀, F로 NPC와 상호작용",
-      createTextStyle({ fontSize: "14px", color: "#ffffff" })
-    );
-
+    // 화면 고정 안내 문구는 HudScene이 그린다(getHudSnapshot 참고).
     this.interactHint = this.add
-      .text(0, 0, "F: 상호작용", createTextStyle({ fontSize: "12px", color: "#ffe066" }))
-      .setOrigin(0.5, 1)
+      .text(0, 0, "F: 이야기하기", createTextStyle({ fontSize: "12px", color: "#ffe066", stroke: "#000000", strokeThickness: 3 }))
+      .setOrigin(0.5, 0)
       .setDepth(1000)
       .setVisible(false);
 
@@ -187,6 +186,30 @@ export class MoonlitPortTownScene extends Phaser.Scene {
     this.player.sprite.setDepth(DYNAMIC_DEPTH_BASE + this.player.sprite.y);
     this.checkReturnPortal();
     this.updateInteractHint();
+  }
+
+  getHudSnapshot(): HudSnapshot | null {
+    if (!this.player) return null;
+    return {
+      title: "달빛나루",
+      hint: "방향키/WASD로 이동 · F: NPC와 이야기하기 · 위쪽 포탈로 첫마을",
+      groundColor: 0x34405e,
+      worldWidth: GAME_WIDTH,
+      worldHeight: GAME_HEIGHT,
+      player: { x: this.player.sprite.x, y: this.player.sprite.y },
+      view: cameraView(this),
+      markers: [
+        ...NPCS.map((npc): MinimapMarker => ({ kind: "npc", x: npc.x, y: npc.y })),
+        {
+          kind: "portal",
+          x: RETURN_PORTAL_X,
+          y: RETURN_PORTAL_Y,
+          width: RETURN_PORTAL_WIDTH,
+          height: RETURN_PORTAL_HEIGHT,
+        },
+      ],
+      banner: null,
+    };
   }
 
   // TownScene.createNpc()와 동일한 규칙: portraitTextureKey가 없으면(이 마을 NPC 2종은 아직
@@ -234,11 +257,8 @@ export class MoonlitPortTownScene extends Phaser.Scene {
       this.interactHint.setVisible(false);
       return;
     }
-    this.interactHint
-      .setText("F: 상호작용")
-      .setPosition(nearest.x, nearest.y - 30)
-      .setDepth(DYNAMIC_DEPTH_BASE + nearest.y + 1)
-      .setVisible(true);
+    // NPC 발밑(색상 원 반지름 14) 아래 — 머리 위 이름표를 가리지 않게.
+    this.interactHint.setPosition(nearest.x, nearest.y + 14 + 6).setVisible(true);
   }
 
   private handleInteract() {
