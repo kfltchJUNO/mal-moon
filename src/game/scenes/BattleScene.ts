@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 import { auth } from "@/lib/firebase";
+import { postWithAuth } from "@/lib/apiClient";
+import { spawnIndexFromMonsterId } from "@/lib/spawnRules";
 import { BattleManager } from "../managers/BattleManager";
 import { NAMED_MONSTER_GLOW_COLOR, type MonsterConfig } from "../entities/Monster";
 import type { PlayerStats } from "../entities/Player";
@@ -71,7 +73,12 @@ interface JamoDropInfo {
   tier: JamoTier;
 }
 
+// 전투 종료 시 FieldScene에 알리는 결과 — "cancelled"는 서버가 전투 시작 자체를 거부한 경우
+// (리스폰 전 몬스터, 레벨 미달 등)라 승패 처리 없이 필드로만 돌아간다.
+type BattleEndOutcome = "win" | "lose" | "cancelled";
+
 interface BattleResultResponse {
+  outcome: "win" | "lose";
   level: number;
   exp: number;
   gold: number;
@@ -123,6 +130,8 @@ export class BattleScene extends Phaser.Scene {
   private endOverlayGroup: Phaser.GameObjects.GameObject[] = [];
   // 13단계: 장착한 무기(대형 붓) 등급 — 미장착이어도 맨손이 아니라 커먼 붓을 든 것으로 취급(기본값).
   private weaponRarity: EquipmentRarity = "common";
+  // /api/battle/start가 발급한 1회용 전투 id — 결과 저장 시 이 id로만 보상이 확정된다.
+  private battleId: string | null = null;
 
   constructor() {
     super("BattleScene");
@@ -132,6 +141,7 @@ export class BattleScene extends Phaser.Scene {
     this.monsterConfig = data.monsterConfig;
     this.forced = data.forced ?? false;
     this.answered = false;
+    this.battleId = null;
   }
 
   // FieldScene.preload()와 동일하게 텍스처 매니저가 게임 인스턴스 전역이라 exists 체크로 중복
@@ -228,6 +238,25 @@ export class BattleScene extends Phaser.Scene {
         .setDepth(2);
     }
 
+    void this.beginBattle();
+  }
+
+  // 첫 문제를 내기 전에 서버에 전투 세션을 연다 — 서버가 맵 데이터로 상대 몬스터(레벨/HP/드랍
+  // 티어)를 확정해두고, 결과는 이 세션 기준으로만 인정한다. 거부되면 승패 없이 필드로 돌아간다.
+  private async beginBattle() {
+    this.showEndOverlay("전투 준비 중...");
+    const mapId = (this.registry.get("currentMapId") as string | undefined) ?? "beginner-field";
+    const result = await postWithAuth<{ battleId: string }>("/api/battle/start", {
+      mapId,
+      spawnIndex: spawnIndexFromMonsterId(this.monsterConfig.id),
+      forced: this.forced,
+    });
+    if (!result.ok) {
+      this.showEndOverlay(`전투를 시작할 수 없습니다.\n${result.error}`, "cancelled");
+      return;
+    }
+    this.battleId = result.data.battleId;
+    this.clearEndOverlay();
     this.askQuestion("attack");
   }
 
@@ -339,7 +368,7 @@ export class BattleScene extends Phaser.Scene {
     this.choiceButtons.forEach((btn) => btn.disableInteractive());
 
     if (mode === "attack") {
-      const outcome = this.battleManager.submitAttack(this.currentItem, isCorrect, elapsed);
+      const outcome = this.battleManager.submitAttack(this.currentItem, choice, elapsed);
       this.monsterHpBar.scaleX = Phaser.Math.Clamp(outcome.monsterHp / this.monsterHpMax, 0, 1);
       // 공격 성공 → 몬스터 피격 + 붓 휘두르는 연출, 공격 실패 → 플레이어 피격 연출
       if (isCorrect) {
@@ -355,7 +384,7 @@ export class BattleScene extends Phaser.Scene {
         else this.askQuestion("defense");
       });
     } else {
-      const outcome = this.battleManager.submitDefense(this.currentItem, isCorrect);
+      const outcome = this.battleManager.submitDefense(this.currentItem, choice);
       this.playerHpBar.scaleX = Phaser.Math.Clamp(outcome.playerHp / this.playerHpMax, 0, 1);
       // 방어 실패 → 플레이어 피격 연출 (방어 성공은 연출 없음)
       if (!isCorrect) this.flashAndShake(this.playerAvatar, -1);
@@ -536,7 +565,9 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(2);
   }
 
-  private async finishBattle(outcome: "win" | "lose") {
+  // localOutcome은 화면 연출용 예상치일 뿐 — 실제 승패와 보상은 서버가 턴 기록을 재현해 정한
+  // data.outcome을 따른다(/api/battle/result 참고).
+  private async finishBattle(localOutcome: "win" | "lose") {
     this.clearQuestionUI();
     this.showEndOverlay("결과 저장 중...");
 
@@ -548,19 +579,15 @@ export class BattleScene extends Phaser.Scene {
           "Content-Type": "application/json",
           Authorization: `Bearer ${idToken ?? ""}`,
         },
-        body: JSON.stringify({
-          outcome,
-          log: this.battleManager.log,
-          monsterLevel: this.monsterConfig.level,
-          forced: this.forced,
-          jamoDropTier: this.monsterConfig.jamoDropTier,
-          // 15단계(도전 과제/도감): 승리했을 때만 의미 있는 값 — 패배 시엔 처치 기록이 아니므로 생략.
-          monsterType: outcome === "win" ? this.monsterConfig.monsterType : undefined,
-        }),
+        body: JSON.stringify({ battleId: this.battleId, turns: this.battleManager.log }),
       });
 
-      if (!res.ok) throw new Error(`API ${res.status}`);
+      if (!res.ok) {
+        const errorBody = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errorBody.error ?? `API ${res.status}`);
+      }
       const data = (await res.json()) as BattleResultResponse;
+      const outcome = data.outcome;
 
       if (data.leveledUp) playSfx("levelUp");
 
@@ -590,13 +617,18 @@ export class BattleScene extends Phaser.Scene {
       this.showEndOverlay(summary, outcome);
     } catch (err) {
       console.error("[battle] 결과 저장 실패", err);
-      this.showEndOverlay("결과 저장 실패 — 콘솔을 확인하세요", outcome);
+      const reason = err instanceof Error ? err.message : "";
+      this.showEndOverlay(`결과 저장 실패\n${reason}`, localOutcome);
     }
   }
 
-  private showEndOverlay(message: string, buttonOutcome?: "win" | "lose") {
+  private clearEndOverlay() {
     this.endOverlayGroup.forEach((obj) => obj.destroy());
     this.endOverlayGroup = [];
+  }
+
+  private showEndOverlay(message: string, buttonOutcome?: BattleEndOutcome) {
+    this.clearEndOverlay();
 
     const panel = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 500, 220, 0x000000, 0.75).setDepth(3);
     const text = this.add

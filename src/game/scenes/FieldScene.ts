@@ -12,6 +12,7 @@ import { resolveEncounter } from "@/lib/combat";
 import { playBgm } from "@/lib/bgm";
 import { postWithAuth } from "@/lib/apiClient";
 import { playSfx } from "@/lib/sfx";
+import { spawnIndexFromMonsterId } from "@/lib/spawnRules";
 import type { MapBgmKey, MapSpawnPoint } from "@/types/map";
 import { createTextStyle } from "../textStyle";
 
@@ -117,7 +118,8 @@ function buildFieldMapData(): number[][] {
 }
 
 interface BattleEndedPayload {
-  outcome: "win" | "lose";
+  // "cancelled": 서버가 전투 시작을 거부한 경우(BattleScene.beginBattle) — 승패 처리 없이 재개만.
+  outcome: "win" | "lose" | "cancelled";
   monsterId: string;
 }
 
@@ -520,14 +522,16 @@ export class FieldScene extends Phaser.Scene {
 
     this.updateMiniCombo();
 
-    void postWithAuth<MiniMonsterKillResult>("/api/miniMonster/kill", { tier: monster.config.jamoDropTier }).then(
-      (result) => {
-        if (result.ok) {
-          this.game.events.emit("mini-monster-drop", result.data);
-          this.showMiniKillPopup(killX, killY, result.data);
-        }
+    // 드랍 티어는 서버가 맵 데이터에서 직접 정한다 — 어느 스폰 포인트를 처치했는지만 알린다.
+    void postWithAuth<MiniMonsterKillResult>("/api/miniMonster/kill", {
+      mapId: (this.registry.get("currentMapId") as string | undefined) ?? "beginner-field",
+      spawnIndex: spawnIndexFromMonsterId(monsterId),
+    }).then((result) => {
+      if (result.ok) {
+        this.game.events.emit("mini-monster-drop", result.data);
+        this.showMiniKillPopup(killX, killY, result.data);
       }
-    );
+    });
   }
 
   // 처치 즉시(SFX)와 별개로, 서버가 실제 보상량을 알려주면 그 자리에 "+N" 텍스트를 띄워서
@@ -568,6 +572,11 @@ export class FieldScene extends Phaser.Scene {
   }
 
   private handleBattleEnded = (payload: BattleEndedPayload) => {
+    if (payload.outcome === "cancelled") {
+      // 접촉 중인 몬스터는 contactedMonsterIds에 남아 있어, 떨어졌다 다시 닿기 전엔 재조우하지 않는다.
+      this.scene.resume();
+      return;
+    }
     if (payload.outcome === "win") {
       this.spawner.defeat(payload.monsterId);
       this.contactedMonsterIds.delete(payload.monsterId);

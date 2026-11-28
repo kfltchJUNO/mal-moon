@@ -1,11 +1,7 @@
 import Phaser from "phaser";
 import { Monster, type MonsterConfig } from "../entities/Monster";
 import type { MapSpawnPoint } from "@/types/map";
-
-const RESPAWN_DELAY_MS = 8000;
-// 12.16단계(필드 맵 확장): 리스폰 간격에 ±25% 랜덤성을 줘서 여러 스폰 포인트가 항상 같은
-// 박자로 동시에 리팝되는 단조로움을 줄인다.
-const RESPAWN_JITTER_RATIO = 0.25;
+import { RESPAWN_DELAY_MS, RESPAWN_JITTER_RATIO } from "@/lib/spawnRules";
 
 export class MonsterSpawner {
   private scene: Phaser.Scene;

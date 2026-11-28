@@ -3,9 +3,10 @@
 
 export const BASE_TIME_LIMIT_MS = 10000;
 const CRIT_TIME_RATIO = 0.5;
-const CRIT_DAMAGE_MULTIPLIER = 1.5;
+export const CRIT_DAMAGE_MULTIPLIER = 1.5;
 const BASE_DEFENSE_REDUCTION = 0.8;
 const MAX_DEFENSE_REDUCTION = 0.95;
+const GUARD_MERCY_MULTIPLIER = 0.5;
 
 export interface AttackResult {
   hit: boolean;
@@ -44,12 +45,18 @@ export function resolveDefense(
   focusStat: number = 0,
   guardMercyChance: number = 0
 ): DefenseResult {
+  const mercyTriggered = !isCorrect && Math.random() < guardMercyChance;
+  return { blocked: isCorrect, damageMultiplier: defenseDamageMultiplier(isCorrect, focusStat, mercyTriggered) };
+}
+
+// 확률(guardMercy) 굴림만 뺀 결정적 버전 — 서버의 전투 재현 검증(battleVerification.ts)이
+// "자비가 발동했다고 가정한 최선의 경우"를 계산할 때 클라이언트와 정확히 같은 수식을 쓰도록 공유한다.
+export function defenseDamageMultiplier(isCorrect: boolean, focusStat: number, mercyTriggered: boolean): number {
   if (isCorrect) {
     const reduction = Math.min(MAX_DEFENSE_REDUCTION, BASE_DEFENSE_REDUCTION + focusStat * 0.01);
-    return { blocked: true, damageMultiplier: 1 - reduction };
+    return 1 - reduction;
   }
-  const mercyTriggered = Math.random() < guardMercyChance;
-  return { blocked: false, damageMultiplier: mercyTriggered ? 0.5 : 1 };
+  return mercyTriggered ? GUARD_MERCY_MULTIPLIER : 1;
 }
 
 export function computeDamage(baseDamage: number, multiplier: number): number {

@@ -1511,4 +1511,75 @@ writingPrompts/{promptId}
   `window.location.href` 대조로 확인(나머지 두 화면은 완전히 동일한 컴포넌트라 별도 재현 없이
   코드 동일성으로 충분하다고 판단).
 
+**19단계 (완료, 별도 세션 — 전투/처치 판정 서버 권위화 + 저장소 첫 정식 커밋)**: 앱 점검 중
+"모든 재화/전투 판정은 서버에서 최종 검증"(코딩 컨벤션) 원칙이 실제 코드에서 지켜지지 않던 것을
+발견해 수정. 이전엔 `/api/battle/result`가 `outcome:"win"`/`monsterLevel`(상한 없음)/`jamoDropTier`/
+턴별 `correct`를 클라이언트 값 그대로 믿어서, 로그인한 누구나 요청 하나로 무한한 경험치·골드·
+최상급 자모를 만들 수 있었다. `quickBattle/answer`(`isCorrect`/`jamoDropTier`), `miniMonster/kill`
+(`tier`, 호출 횟수 제한도 없음 — 반복 호출하면 콤보 보너스까지 붙어 먹물방울 무한 획득),
+`monster/record-defeat`(`monsterType`, 15단계에서 "리스크 낮음"으로 의도적으로 검증 생략했던 것 —
+이번에 처치 수/업적과 연결돼 있어 함께 막음)도 같은 구조였다.
+
+- **원칙: 클라이언트는 "어느 스폰 포인트와 싸우는지 + 고른 답"만 보낸다.** 몬스터 레벨/HP/공격력/
+  드랍 티어/종류는 서버가 `maps/{mapId}.spawnPoints[spawnIndex]`에서 직접 읽고(`src/lib/serverSpawn.ts`
+  의 `resolveSpawn`, 맵 레벨 게이팅 `assertSpawnAccessible`), 정답 여부는 `vocabulary_items`로 서버가
+  재채점한다(`loadAnswerChecker` — word 기준 정답 집합, 문서 ID가 `grayscale_사과`처럼 word와 다르고
+  같은 word가 여러 문서에 있을 수 있어서). 스폰 인덱스는 `MonsterSpawner`의 몬스터 id 규칙
+  `monster-${i}`를 `spawnIndexFromMonsterId()`로 역산(`src/lib/spawnRules.ts`). 맵/어휘 카탈로그는
+  서버 인스턴스 메모리에 60초 캐시(재시딩 후 최대 1분 늦게 반영).
+- **네임드 전투 = 세션 + 서버 재현**: `POST /api/battle/start {mapId, spawnIndex, forced}`(신규)가
+  `users/{uid}/battleSessions/current`(1회용, 계정당 1개)에 몬스터 스냅샷/트랙/시작 시각을 고정하고
+  `battleId`를 준다. `BattleScene`은 첫 문제 전에 이걸 호출하고(거부되면 "전투를 시작할 수 없습니다"
+  후 `battle-ended {outcome:"cancelled"}`로 승패 없이 필드 복귀 — `FieldScene.handleBattleEnded`가
+  재개만 함), 끝나면 `{battleId, turns:[{itemId, choice, critical}]}`만 보낸다. 서버는
+  `src/lib/battleVerification.ts`의 `simulateNamedBattle()`로 세션의 몬스터 스탯 + 서버가 계산한
+  플레이어 스탯(trackProgress baseStats+장비, vitality 반영 maxHp, focus, guardMercy)으로 전투를
+  처음부터 재현해 승패를 **스스로 판정**하고(응답에 `outcome` 포함, BattleScene은 이 값을 따름),
+  처치 이후에도 턴이 이어지는 등 불가능한 기록은 400으로 거부. 재현 불가능한 확률 요소 두 가지:
+  크리티컬(시간/luck 기반)은 클라이언트 주장을 받되 "정답인 공격 턴"에서만 인정, guardMercy는
+  플레이어에게 가장 유리한 경우(항상 발동)로 계산 — 정직한 클라이언트의 실제 HP는 항상 이 값
+  이하라 정상 승리를 잘못 거부하지 않는다. 방어 수식은 `combat.ts`의 `defenseDamageMultiplier()`
+  (신규, `resolveDefense`가 내부적으로 사용)로 클라이언트와 공유. 추가 방어선: 턴 수 상한 60,
+  세션 시작~결과 사이 서버 시계 경과 ≥ (턴수−1)×700ms(BattleScene의 턴 간 대기 800ms 기준),
+  세션 30분 만료, 전투 중 캐릭터(트랙) 변경 시 거부.
+- **처치 쿨다운**: `users/{uid}/fieldState/spawnKills`(신규, `{kills:{"mapId#index": ts}}`)에 스폰
+  포인트별 마지막 처치 시각을 남기고 `SPAWN_KILL_COOLDOWN_MS`(=클라이언트 최소 리스폰 6000ms −
+  여유 1초) 안의 재처치/재전투를 429로 거부 — 같은 몬스터를 리스폰보다 빨리 반복 사냥하는 자동화를
+  막는다. 리스폰 상수(`RESPAWN_DELAY_MS`/`RESPAWN_JITTER_RATIO`)를 `spawnRules.ts`로 옮겨
+  `MonsterSpawner`와 서버가 공유. 알려진 부작용: 처치 직후 페이지를 새로고침하면 클라이언트는 몬스터를
+  즉시 다시 그리지만 서버는 6초간 거부한다(안내 문구 후 필드 복귀, 실질적 불편 없음).
+- **일필휘지전**: `quickBattle/answer`가 `{itemId, choice, responseTimeMs, mapId, spawnIndex}`를 받아
+  정답·드랍 티어를 서버가 정하고(응답에 `correct` 포함, `QuickBattlePanel`은 이 값을 따름), 기존
+  `comboState/quickBattle` 문서에 `targetSpawnKey`/`damageDealt`(`src/lib/quickBattleState.ts`)를
+  함께 쌓는다. `record-defeat`는 이 누적 데미지가 그 몬스터의 maxHp 이상일 때만 처치로 인정(몬스터
+  종류도 맵에서 직접 읽음)하고 쿨다운을 건다. 300ms 미만 간격 답변 429, 이미 쓰러뜨린 몬스터에 대한
+  추가 답변 409. 서버가 거부하면 패널이 안내 후 `cancelled`로 닫힌다(예전엔 타이머 없이 멈춰 있을 수
+  있었음).
+- **남은 위험(의도적으로 남김, 다음 보안 작업 후보)**: (1) `vocabulary_items`가 공개 읽기라 정답을
+  미리 알 수 있다 — 봇이 "완벽하게 빠른 정상 플레이"를 흉내 내는 건 가능하지만, 보상은 실제 맵
+  몬스터 기준·최소 전투 시간·스폰 쿨다운에 묶여 정상 플레이 속도를 넘지 못한다. (2) 크리티컬 주장과
+  일필휘지전 `responseTimeMs`는 여전히 클라이언트 값(효과 상한: 데미지 1.5배/15~30, 자모 드랍
+  확률 소폭) — 완전히 막으려면 문제마다 서버가 출제 시각을 발급해야 함. (3) API 전반의 호출 횟수
+  제한(rate limiting)은 아직 없음(점검 보고서 P0-3).
+- **저장소 정리 + 첫 정식 커밋**: 그동안 커밋이 3개뿐이고 `src/app/api`/`src/game`/`src/components`/
+  스크립트/규칙 파일 등 거의 전부가 미추적 상태였다. `.gitignore`에 `data/raw-assets/`(491MB 원본),
+  `deploy_log.txt`/`*.log`, `.claude/settings.local.json`·`scheduled_tasks.lock`(개인 설정),
+  `.tmp-*/`·`scripts/_tmp_*`(임시 검증 산출물)을 추가하고, 루트의 잘못 생성된 파일 2개(배포 로그
+  조각 `1`, 경로가 파일명이 된 PNG)를 치운 뒤 `chore/snapshot-and-server-battle` 브랜치에 1~18단계
+  스냅샷 커밋 + 이번 보안 수정 커밋으로 나눠 기록(main 병합/푸시는 사용자 몫). 커밋 전 `.env.local`/
+  비밀키 패턴이 스테이징되지 않았음을 확인 — `apphosting.yaml`의 `NEXT_PUBLIC_FIREBASE_API_KEY`는
+  클라이언트 번들에 원래 공개되는 값이라 그대로 커밋.
+- **검증**: 포트 3000을 다른 프로젝트(`C:\paperflow` dev 서버)가 쓰고 있어 dev 서버가 3001에 떴고,
+  기존 테스트 계정 로그인 세션은 `localhost:3000` 오리진에 저장돼 있어 이번엔 실제 로그인 세션으로
+  HTTP 종단 검증을 못 했다(비밀번호 재설정 후 자동 로그인은 하지 않음). 대신 (1) `simulateNamedBattle`
+  순수 로직 7케이스(정상 승리, 오답+크리티컬 주장 무시, 처치 후 턴 계속 무효, 크리티컬 처치, 1타 승리
+  주장 거부, 사망 후 턴 계속 무효, guardMercy 최선 경우), (2) 실제 Firestore 맵/어휘 데이터로
+  `resolveSpawn`(계층 불일치 400, 없는 인덱스/맵 404, 경로 주입형 id 400, 예전 요청 형태 400, 레벨 1의
+  중급 사냥터 403)·`loadAnswerChecker`(정답/오답/시간초과/모르는 문제), (3) 임시 uid 문서로 처치
+  쿨다운 트랜잭션(즉시 재처치 429, 다른 스폰 무관, 6초 후 허용, 확인 후 문서 삭제) — 총 23개 전부
+  통과. 5개 라우트 전부 토큰 없음/가짜 토큰 401 확인. `npx tsc --noEmit` + `npm run build`(ESLint
+  포함) 통과(기존 `<img>` 경고 4개 그대로). **남은 확인(사용자 몫 또는 다음 세션)**: 실제 로그인
+  상태로 필드에서 네임드/커먼/미니몹을 한 번씩 잡아보는 플레이 확인 — 포트 3000을 비우면 기존 세션으로
+  바로 재현 가능.
+
 **8단계 이후 (미착수)**: 마을 씬 RTDB 실시간 동기화(다중 유저), 카카오/애플 로그인(12.14단계로 구글/이메일만 우선 추가, CLAUDE.md 원래 계획엔 카카오/애플도 후보로 있었음), 익명→정식 계정 `linkWithCredential()` 업그레이드(기존에 이미 존재하는 익명 테스트 계정들을 정식 계정으로 승격하는 마이그레이션 경로 — 이번엔 신규 로그인 흐름만 교체했고 기존 익명 계정 이전은 범위 밖), 장비 상점/가챠, Gumroad 연동, 전투력 랭킹(리더보드와 별개), 반복 퀘스트(자모 챌린지 자동 부여 포함), 시즌 패스, 최상급 자모 연동, 보스전 전용 연출(타이밍 액션형), **피부 전용 레이어 분리**(17단계로 레이어링 자체가 폐기되면서 피부톤 틴트도 전부 사라짐 — 이제 "의상까지 물드는 부작용"이 아니라 "피부톤 커스터마이징 자체가 렌더링에 미반영" 상태로 성격이 바뀜, 재도입하려면 프리셋별 피부톤 변형 원화가 별도로 필요), **중급/고급 사냥터 원경 패럴랙스 스크롤**(12.12단계로 정식 타일셋+원경은 반영됐으나, 코드베이스에 패럴랙스 패턴이 없어 우선 고정 배경으로 적용 — 카메라 이동보다 느리게 움직이는 연출은 추후 개선 항목), NPC 진화형 대화, 테스트 배포 공개 범위 제어(잠금 UI/상점·가챠 UI 숨김 등 — 해당 UI 자체가 아직 없어서 숨길 대상 없음), 한지 대화창 실제 텍스처 이미지 적용(현재는 CSS 그라데이션 근사, `DialoguePanel.tsx`의 `PAPER_LAYER` 상수만 교체하면 됨), 커스텀 도메인 연결 시 `layout.tsx`의 `SITE_URL`(metadataBase) 갱신, **레벨 15+ 구간 복장 확장**(17단계로 lv1~3(전 구간)이 프리셋별 완성형으로 통일됨, 그 이상 구간은 원화 준비 후), **프리셋-원화 헤어스타일 재매핑 여부**(12.11단계에서 발견한 불일치 — 남성 승려풍/여성 긴머리 프리셋은 완성형 이미지 자체가 그 헤어스타일을 안 쓰고 파일명 순서를 그대로 신뢰하기로 확정됨, 재작업 필요시 원화 재의뢰), **greetingChoice 실제 콘텐츠**(스키마만 존재, 12.5단계에서 의도적으로 제외), **발음 mp3/NPC 대사 음성 실제 콘텐츠 업로드**(단어 발음 파이프라인은 12.7단계, NPC 대사 파이프라인은 18단계에서 완료 — 둘 다 업로드 UI/API만 완성된 상태고 실제 음성 파일은 관리자가 직접 녹음해 올려야 함), **관리자 화면 실제 Google 로그인 최종 확인**(`/admin/roster`, `/admin/audio`, `/admin/report` 전부 샌드박스 한계로 API 레벨까지만 검증됨), **writing 백일장(정식 대회)**(명예의 전당 연동, 발표일 로직 등 — CLAUDE.md "작문 트랙 콘텐츠 설계"의 "후속" 섹션 참고, 12.9단계는 3개 일상 유형만 구현), **`UserDoc` 루트의 이제 안 쓰는 진행도 필드 제거 여부**(12.19단계로 게임플레이 API가 전부 `trackProgress`로 전환됐지만, `level`/`exp`/`gold`/`baseStats`/`traits` 등 루트 필드 자체는 안전을 우선해 그대로 남겨둠 — 운영 트래픽에서 충분히 안정성이 확인된 뒤 별도 세션에서 판단)

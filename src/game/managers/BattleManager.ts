@@ -25,9 +25,11 @@ const DEFAULT_MODIFIERS: BattleModifiers = {
   comboKeepAllowance: 0,
 };
 
+// /api/battle/result로 그대로 보내는 턴 기록 — 정답 여부는 서버가 choice로 다시 채점하므로
+// 클라이언트 판정(correct)은 싣지 않는다.
 export interface RoundLogEntry {
   itemId: string;
-  correct: boolean;
+  choice: string | null; // 시간초과면 null
   critical: boolean; // 방어 턴은 크리티컬 개념이 없어 항상 false — 서버가 자모 드랍 보너스 계산에 사용
 }
 
@@ -76,20 +78,22 @@ export class BattleManager {
     return item;
   }
 
-  submitAttack(item: VocabItem, isCorrect: boolean, elapsedMs: number): AttackOutcome {
+  submitAttack(item: VocabItem, choice: string | null, elapsedMs: number): AttackOutcome {
+    const isCorrect = choice !== null && choice === item.answer;
     const result = resolveAttack(isCorrect, elapsedMs, this.modifiers.timeLimitMs, this.modifiers.critRateBonus);
     const damage = result.hit ? computeDamage(this.player.attack, result.damageMultiplier) : 0;
     this.monster.hp = Math.max(0, this.monster.hp - damage);
-    this.log.push({ itemId: item.word, correct: isCorrect, critical: result.critical });
+    this.log.push({ itemId: item.word, choice, critical: result.critical });
     this.updateCombo(isCorrect);
     return { correct: isCorrect, critical: result.critical, damage, monsterHp: this.monster.hp, comboCount: this.comboCount };
   }
 
-  submitDefense(item: VocabItem, isCorrect: boolean): DefenseOutcome {
+  submitDefense(item: VocabItem, choice: string | null): DefenseOutcome {
+    const isCorrect = choice !== null && choice === item.answer;
     const result = resolveDefense(isCorrect, this.modifiers.focusStat, this.modifiers.guardMercyChance);
     const damage = computeDamage(this.monster.attack, result.damageMultiplier);
     this.player.hp = Math.max(0, this.player.hp - damage);
-    this.log.push({ itemId: item.word, correct: isCorrect, critical: false });
+    this.log.push({ itemId: item.word, choice, critical: false });
     this.updateCombo(isCorrect);
     return { correct: isCorrect, damage, playerHp: this.player.hp, comboCount: this.comboCount };
   }

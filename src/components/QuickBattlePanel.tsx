@@ -5,6 +5,7 @@ import type Phaser from "phaser";
 import { postWithAuth } from "@/lib/apiClient";
 import { playSfx } from "@/lib/sfx";
 import { QUICK_BATTLE_TIME_LIMIT_MS } from "@/lib/quickBattle";
+import { spawnIndexFromMonsterId } from "@/lib/spawnRules";
 import type { MonsterConfig } from "@/game/entities/Monster";
 import type { VocabItem } from "@/types/vocab";
 import type { JamoTier } from "@/types/jamo";
@@ -13,6 +14,7 @@ import type { JamoTier } from "@/types/jamo";
 // "가벼운 오버레이" 취지에 맞춰 이 미니게임 안에서만 쓰는 단순한 목숨 개념으로 둠.
 const MISSES_ALLOWED = 3;
 const NEXT_ROUND_DELAY_MS = 700;
+const CANCEL_CLOSE_DELAY_MS = 1500;
 
 interface QuickBattlePanelProps {
   gameInstance: Phaser.Game;
@@ -22,6 +24,7 @@ interface QuickBattlePanelProps {
 }
 
 interface QuickBattleAnswerResult {
+  correct: boolean; // 서버가 다시 채점한 정답 여부 — 화면 처리도 이 값을 따른다
   damage: number;
   comboCount: number;
   dropResult: { jamo: string; tier: JamoTier } | null;
@@ -56,7 +59,8 @@ export default function QuickBattlePanel({ gameInstance, monsterConfig, queue, o
     roundStartedAt.current = Date.now();
   }
 
-  function endBattle(outcome: "win" | "lose") {
+  // "cancelled": 서버가 답변을 거부한 경우(리스폰 전 몬스터, 너무 빠른 요청 등) — 승패 없이 닫는다.
+  function endBattle(outcome: "win" | "lose" | "cancelled") {
     if (endedRef.current) return;
     endedRef.current = true;
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -78,22 +82,28 @@ export default function QuickBattlePanel({ gameInstance, monsterConfig, queue, o
     }
     setBusy(true);
     const responseTimeMs = Date.now() - roundStartedAt.current;
-    const isCorrect = choice !== null && choice === currentItem.answer;
+    // 정답 채점과 드랍 티어는 서버 몫 — 고른 답과 "어느 스폰 포인트와 싸우는지"만 보낸다.
+    const spawnTarget = {
+      mapId: (gameInstance.registry.get("currentMapId") as string | undefined) ?? "beginner-field",
+      spawnIndex: spawnIndexFromMonsterId(monsterConfig.id),
+    };
 
     const result = await postWithAuth<QuickBattleAnswerResult>("/api/quickBattle/answer", {
       itemId: currentItem.word,
-      isCorrect,
+      choice,
       responseTimeMs,
-      jamoDropTier: monsterConfig.jamoDropTier,
+      ...spawnTarget,
     });
 
-    setBusy(false);
     if (!result.ok) {
+      // busy를 풀지 않아 닫히기 전까지 추가 답변 요청을 막는다.
       setMessage(result.error);
+      setTimeout(() => endBattle("cancelled"), CANCEL_CLOSE_DELAY_MS);
       return;
     }
+    setBusy(false);
 
-    if (isCorrect) {
+    if (result.data.correct) {
       playSfx("correct");
       setCombo(result.data.comboCount);
       const nextHp = Math.max(0, monsterHp - result.data.damage);
@@ -105,7 +115,7 @@ export default function QuickBattlePanel({ gameInstance, monsterConfig, queue, o
         // 않고 전투 종료 흐름은 그대로 진행한다(도감/업적은 부가 기록이라 지연시킬 이유가 없음).
         void postWithAuth<{ monstersDefeatedCount: number; unlockedAchievements: { id: string; title: string }[] }>(
           "/api/monster/record-defeat",
-          { monsterType: monsterConfig.monsterType }
+          spawnTarget
         ).then((defeatResult) => {
           if (defeatResult.ok && defeatResult.data.unlockedAchievements.length > 0) {
             gameInstance.events.emit("user-summary-updated", {
