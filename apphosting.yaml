@@ -2,7 +2,9 @@
 # See https://firebase.google.com/docs/app-hosting/configure#cloud-run
 runConfig:
   minInstances: 0
-  # maxInstances: 100
+  # 학교 규모 기준 상한 — 트래픽 폭주/공격 시 비용이 무한정 늘지 않게 하고, 인스턴스 메모리 기반
+  # 호출 횟수 제한(src/middleware.ts)의 실제 허용량도 "한도 × 최대 4"로 묶는다(CLAUDE.md 20단계).
+  maxInstances: 4
   # concurrency: 80
   # cpu: 1
   # memoryMiB: 512
