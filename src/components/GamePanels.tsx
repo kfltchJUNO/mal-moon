@@ -17,6 +17,7 @@ import SettingsPanel from "./panels/SettingsPanel";
 import JamoPanel from "./panels/JamoPanel";
 import AchievementsPanel from "./panels/AchievementsPanel";
 import CollectionPanel from "./panels/CollectionPanel";
+import QuestPanel from "./panels/QuestPanel";
 
 interface DefeatedMonsterDoc {
   name: string;
@@ -28,9 +29,19 @@ interface DefeatedMonsterDoc {
 // 15단계: 업적은 "U"(WASD 이동의 A와 충돌 방지), 도감은 요청대로 "C" — 둘 다 전역 window
 // keydown이라 Phaser 씬의 폴링 방식 이동 키(A/D/W/S)와는 겹치지 않지만, 미리 예약된
 // 키(F=상호작용, ESC=닫기)만 피하면 됐다.
-type PanelKey = "inventory" | "equipment" | "stats" | "skills" | "jamo" | "achievements" | "collection" | "settings";
+type PanelKey =
+  | "inventory"
+  | "equipment"
+  | "stats"
+  | "skills"
+  | "jamo"
+  | "achievements"
+  | "collection"
+  | "quests"
+  | "settings";
 
 // KeyboardEvent.code는 물리적 키 위치 기준이라 자판 레이아웃(한/영)과 무관하게 항상 동일하게 들어온다
+// 23단계: 일일 퀘스트는 Q(이동 키 WASD/화살표, F=상호작용과 겹치지 않음).
 const KEY_TO_PANEL: Record<string, PanelKey> = {
   KeyI: "inventory",
   KeyE: "equipment",
@@ -39,9 +50,11 @@ const KEY_TO_PANEL: Record<string, PanelKey> = {
   KeyJ: "jamo",
   KeyU: "achievements",
   KeyC: "collection",
+  KeyQ: "quests",
 };
 
 const TAB_LABELS: Record<Exclude<PanelKey, "settings">, string> = {
+  quests: "퀘스트 (Q)",
   inventory: "인벤토리 (I)",
   equipment: "장비 (E)",
   stats: "스탯/특성 (T)",
@@ -175,7 +188,7 @@ export default function GamePanels({
   };
 
   const panelStyle: React.CSSProperties = {
-    width: 420,
+    width: "min(560px, 96vw)",
     maxHeight: "75vh",
     overflowY: "auto",
     background: "#0f1a12",
@@ -196,7 +209,7 @@ export default function GamePanels({
 
   return (
     <>
-      <div style={hintStyle}>I 인벤토리 · E 장비 · T 스탯 · K 스킬 · J 자모 · U 업적 · C 도감 · ESC 닫기</div>
+      <div style={hintStyle}>Q 퀘스트 · I 인벤토리 · E 장비 · T 스탯 · K 스킬 · J 자모 · U 업적 · C 도감 · ESC 닫기</div>
       <button
         style={settingsButtonStyle}
         onClick={() => setActivePanel((prev) => (prev === "settings" ? null : "settings"))}
@@ -209,7 +222,7 @@ export default function GamePanels({
         <div style={backdropStyle} onClick={() => setActivePanel(null)}>
           <div style={panelStyle} onClick={(e) => e.stopPropagation()}>
             {activePanel !== "settings" && (
-              <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+              <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
                 {(Object.keys(TAB_LABELS) as Exclude<PanelKey, "settings">[]).map((key) => (
                   <button key={key} onClick={() => setActivePanel(key)} style={tabButtonStyle(key)}>
                     {TAB_LABELS[key]}
@@ -219,6 +232,8 @@ export default function GamePanels({
             )}
 
             {activePanel === "settings" && <SettingsPanel userDoc={userDoc} onUserDocChange={onUserDocChange} />}
+
+            {activePanel === "quests" && <QuestPanel onTrackProgressChange={onTrackProgressChange} />}
 
             {activePanel === "inventory" && (
               <InventoryPanel inventory={inventory} equipmentCatalog={equipmentCatalog} onEquipResult={onEquipResult} />

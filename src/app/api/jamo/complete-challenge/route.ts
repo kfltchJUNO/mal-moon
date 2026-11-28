@@ -7,6 +7,7 @@ import { applyExpAndLevel } from "@/lib/leveling";
 import { inheritedTierCandidates, requiredJamoCounts } from "@/lib/jamo";
 import { buildLeaderboardStats } from "@/lib/leaderboard";
 import { resolveActiveTrackContext } from "@/lib/activeTrackProgress";
+import { addDailyQuestProgress } from "@/lib/dailyQuestServer";
 import { loadAchievementContext, evaluateNewlyUnlocked, type UnlockedAchievementResult } from "@/lib/achievementUnlock";
 import type { EquipmentDoc, EquipmentRarity, EquipmentSlot } from "@/types/equipment";
 import type { TrackProgressDoc } from "@/types/trackProgress";
@@ -190,6 +191,7 @@ export async function POST(req: NextRequest) {
         });
       });
       tx.set(trackProgressRef, updatedProgress, { merge: true });
+      addDailyQuestProgress(tx, trackProgressRef, { wordsCompleted: 1 });
 
       // 16단계(누적형 장비 보상): 후보 등급 카탈로그를 미리 읽어뒀다면(위에서 임계값을 넘긴
       // 경우) 그중 하나를 무작위로 지급하고 rewardsClaimed를 올린다. 후보가 비어 있으면(카탈로그

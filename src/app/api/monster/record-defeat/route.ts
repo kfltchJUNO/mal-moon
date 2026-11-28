@@ -12,6 +12,7 @@ import {
   spawnKillsRef,
 } from "@/lib/serverSpawn";
 import { spawnKey } from "@/lib/spawnRules";
+import { addDailyQuestProgress } from "@/lib/dailyQuestServer";
 import { damageDealtAgainst, type QuickBattleStateDoc } from "@/lib/quickBattleState";
 import type { TrackProgressDoc } from "@/types/trackProgress";
 
@@ -100,6 +101,7 @@ export async function POST(req: NextRequest) {
       tx.set(trackProgressRef, { monstersDefeatedCount: progress.monstersDefeatedCount }, { merge: true });
       tx.set(comboRef, { damageDealt: 0 }, { merge: true });
       markSpawnKilled(tx, killsRef, spawn, now);
+      addDailyQuestProgress(tx, trackProgressRef, { monstersDefeated: 1 });
 
       return { monstersDefeatedCount: progress.monstersDefeatedCount, unlockedAchievements };
     });

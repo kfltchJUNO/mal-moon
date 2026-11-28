@@ -14,12 +14,9 @@ export interface NpcVoiceCatalogEntry {
   lines: string[];
 }
 
+// 23단계: 방물장수는 대사 대신 꾸미기 상점이 열려서 목록에서 뺐다(npcVoiceLines/npc_peddler_* 문서가
+// 있어도 더는 재생되지 않음).
 export const NPC_VOICE_CATALOG: NpcVoiceCatalogEntry[] = [
-  {
-    npcId: "npc_peddler",
-    npcLabel: "방물장수 (첫마을)",
-    lines: ["어서 오세요! 오늘은 딱히 보여드릴 물건이 없네요.", "다음에 또 들러주세요."],
-  },
   {
     npcId: "npc_storyteller_grandma",
     npcLabel: "옛이야기 할머니 (첫마을)",

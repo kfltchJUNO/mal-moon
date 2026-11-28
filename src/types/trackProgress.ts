@@ -15,6 +15,7 @@
 // 그 컬렉션을 읽고 쓰는 모든 API(jamo/*, quickBattle/*, battle/result 등)를 함께 바꿔야 한다 —
 // 그 작업 자체가 다음 세션 범위(API 전환)라 이번 세션에서는 건드리지 않는다.
 import { computeCombatPower } from "@/lib/combatPower";
+import { EMPTY_EQUIPPED_COSMETICS, type EquippedCosmetics } from "@/lib/cosmetics";
 import type { EquippedItems, Traits } from "@/types/user";
 
 export interface TrackProgressBaseStats {
@@ -43,6 +44,10 @@ export interface TrackProgressDoc {
   // 세계관상 "몬스터"가 아니라 파편이고 클릭 한 번으로 끝나는 파밍 성격이 강해 카운트에서 제외
   // (CLAUDE.md 결정사항 참고).
   monstersDefeatedCount: number;
+  // 23단계(꾸미기 아이템): 방물장수에게 산 꾸미기 아이템과 착용 중인 것(능력치 없음). 골드가 트랙별이라
+  // 꾸미기도 트랙별로 둔다. 기존 문서엔 필드가 없어 normalize에서 빈 값으로 채운다.
+  ownedCosmetics: string[];
+  equippedCosmetics: EquippedCosmetics;
 }
 
 export function createDefaultTrackProgressDoc(): TrackProgressDoc {
@@ -62,6 +67,8 @@ export function createDefaultTrackProgressDoc(): TrackProgressDoc {
     completedWordChallengeIds: [],
     wordsCreatedCount: 0,
     monstersDefeatedCount: 0,
+    ownedCosmetics: [],
+    equippedCosmetics: { ...EMPTY_EQUIPPED_COSMETICS },
   };
 }
 
@@ -78,13 +85,17 @@ export function normalizeTrackProgressDoc(data: Partial<TrackProgressDoc> | unde
     learnedSkills: { ...defaults.learnedSkills, ...data.learnedSkills },
     equippedItems: { ...defaults.equippedItems, ...data.equippedItems },
     completedWordChallengeIds: data.completedWordChallengeIds ?? defaults.completedWordChallengeIds,
+    ownedCosmetics: data.ownedCosmetics ?? defaults.ownedCosmetics,
+    equippedCosmetics: { ...defaults.equippedCosmetics, ...data.equippedCosmetics },
   };
 }
 
 // 정규화된 UserDoc(또는 그 상위 집합)에서 트랙 진행도에 해당하는 필드만 뽑아낸다 —
 // 마이그레이션 스크립트 전용 헬퍼. monstersDefeatedCount(15단계 신규 필드)는 UserDoc 루트엔
 // 애초에 존재한 적이 없는 필드라(레거시 데이터에 없음) 항상 0에서 새로 시작한다.
-export function extractTrackProgressFromUserDoc(user: Omit<TrackProgressDoc, "monstersDefeatedCount">): TrackProgressDoc {
+export function extractTrackProgressFromUserDoc(
+  user: Omit<TrackProgressDoc, "monstersDefeatedCount" | "ownedCosmetics" | "equippedCosmetics">
+): TrackProgressDoc {
   return {
     level: user.level,
     exp: user.exp,
@@ -99,5 +110,7 @@ export function extractTrackProgressFromUserDoc(user: Omit<TrackProgressDoc, "mo
     completedWordChallengeIds: user.completedWordChallengeIds,
     wordsCreatedCount: user.wordsCreatedCount,
     monstersDefeatedCount: 0,
+    ownedCosmetics: [],
+    equippedCosmetics: { ...EMPTY_EQUIPPED_COSMETICS },
   };
 }

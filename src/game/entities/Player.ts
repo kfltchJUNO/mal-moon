@@ -4,6 +4,7 @@ import { playFootstep } from "@/lib/sfx";
 import type { Gender, HairStyle, EyeShape, CharacterAppearance } from "@/types/character";
 import { allCharacterTextureKeysFor, resolveCharacterTextureKey } from "@/lib/characterLayers";
 import { setImageGlow } from "../glow";
+import { COSMETICS, findCosmetic, type EquippedCosmetics } from "@/lib/cosmetics";
 
 const DEFAULT_APPEARANCE: CharacterAppearance = {
   gender: "male",
@@ -66,6 +67,43 @@ export function preloadPlayerTextures(
       scene.load.image(key, `/assets/characters/${key}.png`);
     }
   }
+  // 23단계: 펫 그림(작은 기존 자산 3장)도 미리 — 상점에서 산 즉시 어느 씬에서든 바로 보이도록.
+  for (const cosmetic of COSMETICS) {
+    if (cosmetic.textureKey && cosmetic.textureUrl && !scene.textures.exists(cosmetic.textureKey)) {
+      scene.load.image(cosmetic.textureKey, cosmetic.textureUrl);
+    }
+  }
+}
+
+// 23단계(꾸미기 아이템): 펫은 플레이어 옆을 살짝 늦게 따라오며 위아래로 둥실거리고, 오라는 발밑에
+// 납작한 타원 빛으로 깔린다. 캐릭터 그림과 위치를 맞출 필요가 없는 것만 다룬다(cosmetics.ts 참고).
+const PET_DISPLAY_HEIGHT = 22;
+const PET_OFFSET_X = -26;
+const PET_OFFSET_Y = 8;
+const PET_FOLLOW_LERP = 0.12;
+const PET_BOB_AMPLITUDE = 2;
+// 씬들의 Y-정렬 기준선(DYNAMIC_DEPTH_BASE)과 같은 값 — 펫도 y 기준으로 앞뒤가 정해진다.
+const PET_DEPTH_BASE = 10;
+const AURA_TEXTURE_SIZE = 96;
+const AURA_DISPLAY_WIDTH = 58;
+const AURA_DISPLAY_HEIGHT = 26;
+
+function ensureAuraTexture(scene: Phaser.Scene, key: string, color: number) {
+  if (scene.textures.exists(key)) return;
+  const canvas = scene.textures.createCanvas(key, AURA_TEXTURE_SIZE, AURA_TEXTURE_SIZE);
+  if (!canvas) return;
+  const ctx = canvas.getContext();
+  const half = AURA_TEXTURE_SIZE / 2;
+  const r = (color >> 16) & 0xff;
+  const g = (color >> 8) & 0xff;
+  const b = color & 0xff;
+  const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
+  gradient.addColorStop(0, `rgba(${r},${g},${b},0.75)`);
+  gradient.addColorStop(0.6, `rgba(${r},${g},${b},0.3)`);
+  gradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, AURA_TEXTURE_SIZE, AURA_TEXTURE_SIZE);
+  canvas.refresh();
 }
 
 // 필드에서의 시각적 높이. 원본은 세로로 긴 전신 이미지라 높이 기준으로 스케일해야
@@ -95,6 +133,8 @@ export class Player {
   private keyRight: Phaser.Input.Keyboard.Key;
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys;
   private footstepDueAt = 0;
+  private pet: Phaser.GameObjects.Image | null = null;
+  private aura: Phaser.GameObjects.Image | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -138,12 +178,74 @@ export class Player {
     scene.registry.events.on("changedata-equippedTitleRarity", this.handleTitleRarityChange, this);
     this.currentTitleRarity = (scene.registry.get("equippedTitleRarity") as EquipmentRarity | null) ?? null;
     this.applyTitleGlow(this.currentTitleRarity);
+
+    // 23단계(꾸미기 아이템): 처음 값이 들어올 때는 setdata, 이후 바뀔 때는 changedata 이벤트가 온다.
+    scene.registry.events.on("setdata", this.handleRegistrySet, this);
+    scene.registry.events.on("changedata-equippedCosmetics", this.handleCosmeticsChange, this);
+    this.applyCosmetics(scene.registry.get("equippedCosmetics") as EquippedCosmetics | undefined);
+
+    // registry는 게임 전체 공용이라, 씬이 끝날 때 구독을 풀지 않으면 사라진 Player의 핸들러가 계속 불린다.
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.registry.events.off("changedata-equippedTitleRarity", this.handleTitleRarityChange, this);
+      scene.registry.events.off("setdata", this.handleRegistrySet, this);
+      scene.registry.events.off("changedata-equippedCosmetics", this.handleCosmeticsChange, this);
+    });
   }
 
   private handleTitleRarityChange = (_parent: unknown, value: EquipmentRarity | null) => {
     this.currentTitleRarity = value;
     this.applyTitleGlow(value);
   };
+
+  private handleRegistrySet = (_parent: unknown, key: string, value: unknown) => {
+    if (key === "equippedCosmetics") this.applyCosmetics(value as EquippedCosmetics);
+  };
+
+  private handleCosmeticsChange = (_parent: unknown, value: EquippedCosmetics) => {
+    this.applyCosmetics(value);
+  };
+
+  private applyCosmetics(equipped: EquippedCosmetics | undefined) {
+    const scene = this.scene;
+    this.aura?.destroy();
+    this.aura = null;
+    const auraDef = equipped?.aura ? findCosmetic(equipped.aura) : undefined;
+    if (auraDef?.color !== undefined) {
+      const key = `cosmetic_aura_${auraDef.id}`;
+      ensureAuraTexture(scene, key, auraDef.color);
+      if (scene.textures.exists(key)) {
+        this.aura = scene.add.image(0, 0, key).setDisplaySize(AURA_DISPLAY_WIDTH, AURA_DISPLAY_HEIGHT).setDepth(SHADOW_DEPTH + 0.5);
+      }
+    }
+
+    const petDef = equipped?.pet ? findCosmetic(equipped.pet) : undefined;
+    const petKey = petDef?.textureKey;
+    if (this.pet && (!petKey || this.pet.texture.key !== petKey)) {
+      this.pet.destroy();
+      this.pet = null;
+    }
+    if (petKey && !this.pet && scene.textures.exists(petKey)) {
+      this.pet = scene.add.image(this.sprite.x + PET_OFFSET_X, this.sprite.y + PET_OFFSET_Y, petKey);
+      this.pet.setScale(PET_DISPLAY_HEIGHT / this.pet.height);
+    }
+    this.syncCosmetics();
+  }
+
+  // 오라는 발밑에 고정, 펫은 매 프레임 목표 위치로 조금씩 다가가며 둥실거린다.
+  private syncCosmetics() {
+    const footY = this.sprite.y + this.sprite.displayHeight / 2 - 4;
+    this.aura?.setPosition(this.sprite.x, footY);
+    if (this.pet) {
+      const targetX = this.sprite.x + PET_OFFSET_X;
+      const targetY = this.sprite.y + PET_OFFSET_Y;
+      const nextX = this.pet.x + (targetX - this.pet.x) * PET_FOLLOW_LERP;
+      const bob = Math.sin(this.scene.time.now / 260) * PET_BOB_AMPLITUDE;
+      const baseY = this.pet.getData("baseY") as number | undefined;
+      const nextBaseY = (baseY ?? targetY) + (targetY - (baseY ?? targetY)) * PET_FOLLOW_LERP;
+      if (Math.abs(targetX - this.pet.x) > 0.5) this.pet.setFlipX(targetX < this.pet.x);
+      this.pet.setData("baseY", nextBaseY).setPosition(nextX, nextBaseY + bob).setDepth(PET_DEPTH_BASE + nextBaseY);
+    }
+  }
 
   // 11단계(자모비 복장 선물): 대사 종료 후 서버가 확정한 새 티어로 바디 텍스처를 교체한다.
   // 17단계(레이어링 시스템 완전 폐기) 이후로는 완성형 이미지 하나만 바꿔 끼우면 끝이라 —
@@ -206,6 +308,7 @@ export class Player {
 
   update() {
     this.syncShadowPosition();
+    this.syncCosmetics();
 
     const body = this.sprite.body as Phaser.Physics.Arcade.Body;
 
@@ -247,5 +350,9 @@ export class Player {
   teleport(x: number, y: number) {
     const body = this.sprite.body as Phaser.Physics.Arcade.Body;
     body.reset(x, y);
+    // 펫이 멀리서 날아오지 않게 같이 옮긴다.
+    if (this.pet) {
+      this.pet.setPosition(x + PET_OFFSET_X, y + PET_OFFSET_Y).setData("baseY", y + PET_OFFSET_Y);
+    }
   }
 }

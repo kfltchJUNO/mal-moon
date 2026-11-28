@@ -128,7 +128,8 @@ const NPCS: NpcDef[] = [
     y: 320,
     label: "방물장수",
     color: 0xffcc66,
-    dialogue: ["어서 오세요! 오늘은 딱히 보여드릴 물건이 없네요.", "다음에 또 들러주세요."],
+    // 23단계부터 말을 걸면 대사 대신 꾸미기 상점이 열린다(handleInteract) — 이 줄은 상점 머리말과 같은 문장.
+    dialogue: ["어서 오세요! 오늘은 좋은 물건이 들어왔답니다."],
     portraitTextureKey: "npc_peddler",
     npcId: "npc_peddler",
   },
@@ -156,6 +157,8 @@ const NPCS: NpcDef[] = [
 
 // 22단계: 서당 훈장님 — 관리자에겐 문제 관리 창, 학생에겐 오늘 복습할 단어 수를 알려준다.
 const TEACHER_NPC_ID = "npc_teacher";
+// 23단계: 방물장수 — 골드로 꾸미기 아이템(펫/오라)을 파는 상점.
+const PEDDLER_NPC_ID = "npc_peddler";
 
 function teacherReviewLine(dueCount: number): string {
   if (dueCount > 0) {
@@ -163,6 +166,13 @@ function teacherReviewLine(dueCount: number): string {
   }
   return "복습할 단어는 다 익혔구나, 기특하구나. 사냥터에서 새 단어를 만나 보거라.";
 }
+
+// 23단계(인증샷 공간): 벚나무 옆 포토존 — F로 기념사진(PhotoBoothPanel) 열기. 벚나무/표지판/방물장수와
+// 90px 이상 떨어진 자리.
+const PHOTO_ZONE_X = 240;
+const PHOTO_ZONE_Y = 230;
+const PHOTO_ZONE_WIDTH = 46;
+const PHOTO_ZONE_HEIGHT = 34;
 
 // 명예의 전당 표지 — 돌길/NPC/포탈과 안 겹치는 좌하단
 const HALL_OF_FAME_X = 150;
@@ -204,7 +214,14 @@ const JAMOBI_GREETINGS = [
   "새로운 단어를 완성할 때마다 나도 왠지 힘이 나!",
 ];
 
-type Interactable = { kind: "npc"; npc: NpcDef } | { kind: "hallOfFame" } | { kind: "jamobi" };
+type Interactable = { kind: "npc"; npc: NpcDef } | { kind: "hallOfFame" } | { kind: "jamobi" } | { kind: "photoZone" };
+
+const INTERACT_HINT_TEXT: Record<Interactable["kind"], string> = {
+  npc: "F: 이야기하기",
+  jamobi: "F: 이야기하기",
+  hallOfFame: "F: 명예의 전당 보기",
+  photoZone: "F: 기념사진 찍기",
+};
 
 export class TownScene extends Phaser.Scene implements HudSource {
   private player!: Player;
@@ -277,6 +294,7 @@ export class TownScene extends Phaser.Scene implements HudSource {
     NPCS.forEach((npc) => this.createNpc(npc));
     TOWN_PROPS.forEach((prop) => this.createTownProp(prop));
     this.createJamobiNpc();
+    this.createPhotoZone();
 
     this.portalZone = this.add
       .rectangle(PORTAL_X, PORTAL_Y, PORTAL_WIDTH, PORTAL_HEIGHT, 0x60a5fa, 0.25)
@@ -417,6 +435,30 @@ export class TownScene extends Phaser.Scene implements HudSource {
 
   // 12.14단계: 상시 마을 NPC 자모비 스프라이트 — 다른 NPC와 달리 대사가 고정 배열이 아니라
   // 매번 랜덤(openJamobiGreeting)이라 NPCS 배열/NpcDef 구조에 억지로 끼워 넣지 않고 별도로 둔다.
+  // 23단계(인증샷 공간): 포토존 — 전용 그림 없이 나무 액자 모양을 그리고 이름표를 단다.
+  private createPhotoZone() {
+    const depth = DYNAMIC_DEPTH_BASE + PHOTO_ZONE_Y - 1;
+    const left = PHOTO_ZONE_X - PHOTO_ZONE_WIDTH / 2;
+    const top = PHOTO_ZONE_Y - PHOTO_ZONE_HEIGHT / 2;
+    this.add
+      .graphics()
+      .fillStyle(0xfff3d6, 0.55)
+      .fillRect(left, top, PHOTO_ZONE_WIDTH, PHOTO_ZONE_HEIGHT)
+      .lineStyle(4, 0x6b4423, 1)
+      .strokeRect(left, top, PHOTO_ZONE_WIDTH, PHOTO_ZONE_HEIGHT)
+      .lineStyle(1, 0xffe066, 0.9)
+      .strokeRect(left + 4, top + 4, PHOTO_ZONE_WIDTH - 8, PHOTO_ZONE_HEIGHT - 8)
+      .setDepth(depth);
+    this.add
+      .text(PHOTO_ZONE_X, PHOTO_ZONE_Y, "📷", createTextStyle({ fontSize: "16px" }))
+      .setOrigin(0.5)
+      .setDepth(depth);
+    this.add
+      .text(PHOTO_ZONE_X, top - 6, "포토존", createTextStyle({ fontSize: "12px", color: "#ffe066" }))
+      .setOrigin(0.5, 1)
+      .setDepth(depth);
+  }
+
   private createJamobiNpc() {
     if (!this.textures.exists(JAMOBI_IDLE_KEY)) return;
     const depth = DYNAMIC_DEPTH_BASE + JAMOBI_NPC_Y - 1;
@@ -448,6 +490,7 @@ export class TownScene extends Phaser.Scene implements HudSource {
       ...NPCS.map((npc): MinimapMarker => ({ kind: "npc", x: npc.x, y: npc.y })),
       { kind: "npc", x: JAMOBI_NPC_X, y: JAMOBI_NPC_Y },
       { kind: "landmark", x: HALL_OF_FAME_X, y: HALL_OF_FAME_Y },
+      { kind: "landmark", x: PHOTO_ZONE_X, y: PHOTO_ZONE_Y },
       { kind: "portal", x: PORTAL_X, y: PORTAL_Y, width: PORTAL_WIDTH, height: PORTAL_HEIGHT },
       {
         kind: "portal",
@@ -616,6 +659,12 @@ export class TownScene extends Phaser.Scene implements HudSource {
       nearestDist = hallDist;
     }
 
+    const photoDist = Phaser.Math.Distance.Between(playerX, playerY, PHOTO_ZONE_X, PHOTO_ZONE_Y);
+    if (photoDist <= nearestDist) {
+      nearest = { target: { kind: "photoZone" }, x: PHOTO_ZONE_X, y: PHOTO_ZONE_Y, bottom: PHOTO_ZONE_Y + PHOTO_ZONE_HEIGHT / 2 };
+      nearestDist = photoDist;
+    }
+
     const jamobiDist = Phaser.Math.Distance.Between(playerX, playerY, JAMOBI_NPC_X, JAMOBI_NPC_Y);
     if (jamobiDist <= nearestDist) {
       nearest = {
@@ -641,7 +690,7 @@ export class TownScene extends Phaser.Scene implements HudSource {
       return;
     }
     this.interactHint
-      .setText(nearest.target.kind === "hallOfFame" ? "F: 명예의 전당 보기" : "F: 이야기하기")
+      .setText(INTERACT_HINT_TEXT[nearest.target.kind])
       .setPosition(nearest.x, nearest.bottom + INTERACT_HINT_GAP)
       .setVisible(true);
   }
@@ -650,6 +699,11 @@ export class TownScene extends Phaser.Scene implements HudSource {
     if (this.registry.get("uiPanelOpen")) return;
     const nearest = this.findNearestInteractable();
     if (!nearest) return;
+
+    if (nearest.target.kind === "photoZone") {
+      this.game.events.emit("photo-zone-opened");
+      return;
+    }
 
     if (nearest.target.kind === "hallOfFame") {
       this.game.events.emit("hall-of-fame-opened");
@@ -662,6 +716,11 @@ export class TownScene extends Phaser.Scene implements HudSource {
     }
 
     const npc = nearest.target.npc;
+    // 23단계: 방물장수는 대사 대신 꾸미기 상점이 열린다(CosmeticShopPanel).
+    if (npc.npcId === PEDDLER_NPC_ID) {
+      this.game.events.emit("cosmetic-shop-opened");
+      return;
+    }
     let lines = npc.dialogue;
     if (npc.npcId === TEACHER_NPC_ID) {
       // 22단계: 관리자(UX 판단, 실제 권한은 서버가 검증)에겐 문제 관리 창, 학생에겐 복습 안내 대사.

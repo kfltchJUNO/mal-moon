@@ -12,6 +12,7 @@ import { resolveActiveTrackContext } from "@/lib/activeTrackProgress";
 import { loadAchievementContext, evaluateNewlyUnlocked, type UnlockedAchievementResult } from "@/lib/achievementUnlock";
 import { BESTIARY_NAME_BY_TYPE } from "@/lib/bestiary";
 import { simulateNamedBattle } from "@/lib/battleVerification";
+import { addDailyQuestProgress } from "@/lib/dailyQuestServer";
 import {
   BATTLE_SESSION_MAX_AGE_MS,
   MAX_BATTLE_TURNS,
@@ -266,6 +267,11 @@ export async function POST(req: NextRequest) {
 
       tx.set(trackProgressRef, progress, { merge: true });
       tx.delete(sessionRef);
+      // 23단계(일일 퀘스트): 서버가 재채점한 정답 수 + 승리면 처치 1.
+      addDailyQuestProgress(tx, trackProgressRef, {
+        correctAnswers: turns.filter((turn) => turn.correct).length,
+        monstersDefeated: outcome === "win" ? 1 : 0,
+      });
 
       // 승패와 무관하게 SRS 기록은 항상 남긴다 — 틀린 문제는 오답으로 기록되어야 다음 복습에 반영됨
       progressTargets.forEach(({ turn, ref }, i) => {

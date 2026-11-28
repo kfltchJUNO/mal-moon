@@ -52,19 +52,18 @@ env:
     availability:
       - RUNTIME
 
-  # 아래는 아직 코드에서 실제로 참조하지 않는 값들(Gemini/Gumroad 연동 전, .env.local에도 비어있음).
-  # 실제 연동 시점에 Secret Manager 참조로 추가 — 값 입력은 CLI에서 직접(여기 yaml에 평문으로 안 씀).
-  # 1) 아래 명령으로 시크릿 생성 후 값 입력(대화형 프롬프트):
+  # 글쓰기 트랙(오늘의 한 문장, 자모비 편지)이 쓰는 Gemini 키 — Secret Manager에서 런타임에 주입.
+  # 값은 yaml에 평문으로 쓰지 않는다. 시크릿이 없으면 배포 빌드가 실패하므로 아래 명령을 먼저 1회 실행
+  # (값 입력은 대화형 프롬프트, 백엔드 접근 권한도 이때 함께 부여할지 물어봄):
   #      firebase apphosting:secrets:set GEMINI_API_KEY --project mal-moon
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+    availability:
+      - RUNTIME
+
+  # 아래는 아직 코드에서 참조하지 않는 Gumroad 값들 — 연동 시점에 같은 방식으로 시크릿 생성 후 주석 해제:
   #      firebase apphosting:secrets:set GUMROAD_ACCESS_TOKEN --project mal-moon
   #      firebase apphosting:secrets:set GUMROAD_WEBHOOK_SECRET --project mal-moon
-  # 2) 이 백엔드가 해당 시크릿을 읽을 수 있게 접근 권한 부여(백엔드 ID는 apphosting:backends:list로 확인):
-  #      firebase apphosting:secrets:grantaccess GEMINI_API_KEY --backend <backendId> --project mal-moon
-  # 3) 아래 주석을 해제하고 secret 이름을 실제 생성한 시크릿 이름으로 맞추면 런타임에 process.env로 주입됨:
-  # - variable: GEMINI_API_KEY
-  #   secret: GEMINI_API_KEY
-  #   availability:
-  #     - RUNTIME
   # - variable: GUMROAD_ACCESS_TOKEN
   #   secret: GUMROAD_ACCESS_TOKEN
   #   availability:

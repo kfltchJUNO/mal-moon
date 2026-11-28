@@ -39,6 +39,9 @@ import IntroCutscene from "@/components/IntroCutscene";
 import HallOfFamePanel from "@/components/panels/HallOfFamePanel";
 import DialoguePanel from "@/components/panels/DialoguePanel";
 import QuestionManagerPanel from "@/components/panels/QuestionManagerPanel";
+import CosmeticShopPanel from "@/components/panels/CosmeticShopPanel";
+import PhotoBoothPanel, { type PhotoBoothInfo } from "@/components/panels/PhotoBoothPanel";
+import { characterAssetUrl, resolveCharacterTextureKey } from "@/lib/characterLayers";
 import AchievementToast, { type AchievementToastItem } from "@/components/AchievementToast";
 import type { EquipResult } from "@/components/panels/InventoryPanel";
 import type { NpcDialoguePayload } from "@/types/dialogue";
@@ -99,6 +102,8 @@ export default function PlayPage() {
   // 22단계: 서당 훈장님 대사("오늘 복습할 단어가 N개")와 관리자용 문제 관리 창.
   const [dueReviewCount, setDueReviewCount] = useState(0);
   const [showQuestionManager, setShowQuestionManager] = useState(false);
+  const [showCosmeticShop, setShowCosmeticShop] = useState(false);
+  const [showPhotoBooth, setShowPhotoBooth] = useState(false);
   const [userDoc, setUserDoc] = useState<UserDoc | null>(null);
   const [defaultMapId, setDefaultMapId] = useState<string | null>(null);
   const [mapSpawnPoints, setMapSpawnPoints] = useState<MapSpawnPoint[] | null>(null);
@@ -572,6 +577,42 @@ export default function PlayPage() {
     };
   }, [gameInstance]);
 
+  // 23단계(인증샷 공간): 첫마을 포토존 → 기념사진 카드
+  useEffect(() => {
+    if (!gameInstance) return;
+    const handler = () => {
+      setShowPhotoBooth(true);
+      gameInstance.registry.set("uiPanelOpen", true);
+    };
+    gameInstance.events.on("photo-zone-opened", handler);
+    return () => {
+      gameInstance.events.off("photo-zone-opened", handler);
+    };
+  }, [gameInstance]);
+
+  function handlePhotoBoothClose() {
+    setShowPhotoBooth(false);
+    gameInstance?.registry.set("uiPanelOpen", false);
+  }
+
+  // 23단계: 첫마을 방물장수 = 꾸미기 상점
+  useEffect(() => {
+    if (!gameInstance) return;
+    const handler = () => {
+      setShowCosmeticShop(true);
+      gameInstance.registry.set("uiPanelOpen", true);
+    };
+    gameInstance.events.on("cosmetic-shop-opened", handler);
+    return () => {
+      gameInstance.events.off("cosmetic-shop-opened", handler);
+    };
+  }, [gameInstance]);
+
+  function handleCosmeticShopClose() {
+    setShowCosmeticShop(false);
+    gameInstance?.registry.set("uiPanelOpen", false);
+  }
+
   function handleQuestionManagerClose() {
     setShowQuestionManager(false);
     if (gameInstance?.input.keyboard) gameInstance.input.keyboard.enabled = true;
@@ -695,6 +736,39 @@ export default function PlayPage() {
   useEffect(() => {
     gameInstance?.registry.set("equippedTitleRarity", equippedTitleRarity);
   }, [gameInstance, equippedTitleRarity]);
+
+  // 23단계(인증샷 공간): 기념사진 카드에 들어갈 정보 — 바뀔 때만 카드를 다시 그리도록 memo.
+  const photoBoothInfo: PhotoBoothInfo | null = useMemo(() => {
+    if (!trackProgress || !characterGender || !characterHairStyle || !characterEyeShape) return null;
+    const titleId = trackProgress.equippedItems.title;
+    return {
+      nickname: characterNickname ?? getCharacterDisplayName(characterGender),
+      level: trackProgress.level,
+      characterImageUrl: characterAssetUrl(
+        resolveCharacterTextureKey(characterGender, characterHairStyle, characterEyeShape, characterOutfitTier)
+      ),
+      titleName: titleId ? (equipmentCatalog?.[titleId]?.name ?? null) : null,
+      wordsCreated: trackProgress.wordsCreatedCount,
+      monstersDefeated: trackProgress.monstersDefeatedCount,
+      achievementsUnlocked: Object.keys(unlockedAchievements ?? {}).length,
+      equippedCosmetics: trackProgress.equippedCosmetics,
+    };
+  }, [
+    trackProgress,
+    characterGender,
+    characterHairStyle,
+    characterEyeShape,
+    characterOutfitTier,
+    characterNickname,
+    equipmentCatalog,
+    unlockedAchievements,
+  ]);
+
+  // 23단계(꾸미기 아이템): Player.ts가 이 값을 구독해 펫/오라를 그린다.
+  const equippedCosmetics = trackProgress?.equippedCosmetics;
+  useEffect(() => {
+    if (gameInstance && equippedCosmetics) gameInstance.registry.set("equippedCosmetics", equippedCosmetics);
+  }, [gameInstance, equippedCosmetics]);
 
   // 13단계: 장착한 무기(대형 붓) 등급 — BattleScene이 공격 연출(붓 이미지/타격 파티클)을
   // 등급별로 다르게 그리기 위해 필요. equippedTitleRarity와 동일 패턴.
@@ -880,6 +954,14 @@ export default function PlayPage() {
       )}
       {showHallOfFame && <HallOfFamePanel onClose={handleHallOfFameClose} />}
       {showQuestionManager && <QuestionManagerPanel onClose={handleQuestionManagerClose} />}
+      {showPhotoBooth && photoBoothInfo && <PhotoBoothPanel info={photoBoothInfo} onClose={handlePhotoBoothClose} />}
+      {showCosmeticShop && trackProgress && (
+        <CosmeticShopPanel
+          trackProgress={trackProgress}
+          onTrackProgressChange={handleTrackProgressChange}
+          onClose={handleCosmeticShopClose}
+        />
+      )}
       {npcDialogue && (
         <DialoguePanel dialogue={npcDialogue} onClose={handleNpcDialogueClose} npcVoiceMap={npcVoiceMap} />
       )}

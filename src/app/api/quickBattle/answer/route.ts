@@ -15,6 +15,7 @@ import {
   spawnKillsRef,
 } from "@/lib/serverSpawn";
 import { spawnKey } from "@/lib/spawnRules";
+import { addDailyQuestProgress } from "@/lib/dailyQuestServer";
 import { MIN_QUICK_ANSWER_INTERVAL_MS, damageDealtAgainst, type QuickBattleStateDoc } from "@/lib/quickBattleState";
 import { jamoInventoryDocId } from "@/types/jamo";
 import type { VocabProgress } from "@/types/vocab";
@@ -122,6 +123,7 @@ export async function POST(req: NextRequest) {
         const jamoRef = trackProgressRef.collection("jamoInventory").doc(jamoInventoryDocId(dropResult.tier, dropResult.jamo));
         tx.set(jamoRef, { count: FieldValue.increment(1) }, { merge: true });
       }
+      addDailyQuestProgress(tx, trackProgressRef, { correctAnswers: isCorrect ? 1 : 0 });
 
       return { correct: isCorrect, damage, comboCount, dropResult };
     });
