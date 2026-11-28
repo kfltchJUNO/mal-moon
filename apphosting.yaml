@@ -1,0 +1,73 @@
+# Settings for Backend (on Cloud Run).
+# See https://firebase.google.com/docs/app-hosting/configure#cloud-run
+runConfig:
+  minInstances: 0
+  # maxInstances: 100
+  # concurrency: 80
+  # cpu: 1
+  # memoryMiB: 512
+
+# Environment variables and secrets.
+env:
+  # 클라이언트용 Firebase config — 값 자체는 비밀이 아님(빌드 시 클라이언트 번들에 그대로
+  # 인라인되는 값들이라 BUILD 단계에 반드시 필요, RUNTIME에도 넣어둬서 서버 렌더링 시에도 동일하게 사용).
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyDbG2M89Y8g8ttlstDNxsF6IYwf6HOJLM8
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: mal-moon.firebaseapp.com
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: mal-moon
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: mal-moon.firebasestorage.app
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "814674705584"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:814674705584:web:040c16e4280da3dbee4f75"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # 서버 전용(Admin SDK) — src/lib/firebaseAdmin.ts가 이 값이 없으면 예외를 던지므로 런타임에 필수.
+  # 값 자체는 프로젝트 ID라 비밀이 아니지만 서버 코드 전용이라 클라이언트 번들엔 안 들어가야 하므로
+  # NEXT_PUBLIC_ 접두사 없이 RUNTIME에만 둔다.
+  - variable: FIREBASE_PROJECT_ID
+    value: mal-moon
+    availability:
+      - RUNTIME
+
+  # 아래는 아직 코드에서 실제로 참조하지 않는 값들(Gemini/Gumroad 연동 전, .env.local에도 비어있음).
+  # 실제 연동 시점에 Secret Manager 참조로 추가 — 값 입력은 CLI에서 직접(여기 yaml에 평문으로 안 씀).
+  # 1) 아래 명령으로 시크릿 생성 후 값 입력(대화형 프롬프트):
+  #      firebase apphosting:secrets:set GEMINI_API_KEY --project mal-moon
+  #      firebase apphosting:secrets:set GUMROAD_ACCESS_TOKEN --project mal-moon
+  #      firebase apphosting:secrets:set GUMROAD_WEBHOOK_SECRET --project mal-moon
+  # 2) 이 백엔드가 해당 시크릿을 읽을 수 있게 접근 권한 부여(백엔드 ID는 apphosting:backends:list로 확인):
+  #      firebase apphosting:secrets:grantaccess GEMINI_API_KEY --backend <backendId> --project mal-moon
+  # 3) 아래 주석을 해제하고 secret 이름을 실제 생성한 시크릿 이름으로 맞추면 런타임에 process.env로 주입됨:
+  # - variable: GEMINI_API_KEY
+  #   secret: GEMINI_API_KEY
+  #   availability:
+  #     - RUNTIME
+  # - variable: GUMROAD_ACCESS_TOKEN
+  #   secret: GUMROAD_ACCESS_TOKEN
+  #   availability:
+  #     - RUNTIME
+  # - variable: GUMROAD_WEBHOOK_SECRET
+  #   secret: GUMROAD_WEBHOOK_SECRET
+  #   availability:
+  #     - RUNTIME

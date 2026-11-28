@@ -1,0 +1,8 @@
+{
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frameCount": 15,
+  "columns": 4,
+  "rows": 4,
+  "fps": 10
+}

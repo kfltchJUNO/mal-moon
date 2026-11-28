@@ -1,0 +1,30 @@
+# gcloud/Cloud Build 소스 업로드 시 제외할 파일 — .gitignore와는 별개 개념(아래 설명 참고).
+# 문법은 .gitignore와 동일, "#!include:파일명"으로 다른 gitignore 스타일 파일을 그대로 끌어올 수 있음.
+# 참고: firebase.json의 apphosting.ignore가 App Hosting 배포에서 실제로 쓰이는 1차 메커니즘이고,
+# 이 파일은 gcloud/Cloud Build 쪽 업로드 경로에 대한 보조 안전장치로 함께 둔다.
+#
+# 자세한 내용: gcloud topic gcloudignore
+
+.gcloudignore
+.git
+.gitignore
+
+# 의존성 — npm install로 Cloud Build에서 재설치됨
+node_modules
+
+# Next.js 빌드 산출물 — Cloud Build가 자체적으로 next build를 다시 실행해서 재생성함
+.next/
+out/
+
+# ingest 처리 전 원본 이미지/사운드 — public/assets/로 가공된 결과물만 런타임에 필요,
+# 원본 자체는 로컬 자산 파이프라인 작업용이라 배포 서버에 올릴 필요 없음
+data/raw-assets/
+
+# Firestore 시딩 등 로컬 관리자 전용 스크립트 — 배포된 앱(Next.js 서버)이 임포트하지 않음,
+# 실행도 로컬 gcloud ADC 세션 기준이라 배포 환경에서 쓸 일이 없음
+scripts/
+
+# 기타
+firebase-debug.log
+firebase-debug.*.log
+*.tsbuildinfo

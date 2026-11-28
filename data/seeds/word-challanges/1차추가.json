@@ -1,0 +1,302 @@
+[
+{
+"targetWord": "나비",
+"definition": "날개가 있고 꽃에 앉는 예쁜 곤충.",
+"exampleSentence": "저기 꽃 위에 ___가 앉아 있습니다.",
+"requiredJamo": ["ㄴ", "ㅏ", "ㅂ", "ㅣ"]
+},
+{
+"targetWord": "바지",
+"definition": "다리에 입는 옷.",
+"exampleSentence": "오늘은 치마 대신 ___를 입습니다.",
+"requiredJamo": ["ㅂ", "ㅏ", "ㅈ", "ㅣ"]
+},
+{
+"targetWord": "치마",
+"definition": "여자들이 주로 입는 아래쪽 옷.",
+"exampleSentence": "예쁜 ___를 입고 학교에 갑니다.",
+"requiredJamo": ["ㅊ", "ㅣ", "ㅁ", "ㅏ"]
+},
+{
+"targetWord": "바다",
+"definition": "물이 아주 많고 넓은 곳.",
+"exampleSentence": "여름에 가족과 ___로 여행을 갑니다.",
+"requiredJamo": ["ㅂ", "ㅏ", "ㄷ", "ㅏ"]
+},
+{
+"targetWord": "구두",
+"definition": "발에 신는 가죽 신발.",
+"exampleSentence": "회사에 갈 때 까만색 ___를 신습니다.",
+"requiredJamo": ["ㄱ", "ㅜ", "ㄷ", "ㅜ"]
+},
+{
+"targetWord": "모자",
+"definition": "머리에 쓰는 것.",
+"exampleSentence": "햇빛이 너무 강해서 ___를 씁니다.",
+"requiredJamo": ["ㅁ", "ㅗ", "ㅈ", "ㅏ"]
+},
+{
+"targetWord": "사자",
+"definition": "크고 무서운 동물. 동물의 왕.",
+"exampleSentence": "동물원에서 아주 큰 ___를 보았습니다.",
+"requiredJamo": ["ㅅ", "ㅏ", "ㅈ", "ㅏ"]
+},
+{
+"targetWord": "포도",
+"definition": "작고 둥글고 단 맛이 나는 과일.",
+"exampleSentence": "과일 가게에서 달콤한 ___를 삽니다.",
+"requiredJamo": ["ㅍ", "ㅗ", "ㄷ", "ㅗ"]
+},
+{
+"targetWord": "기차",
+"definition": "길이 위를 아주 빨리 달리는 길고 큰 차.",
+"exampleSentence": "___를 타고 부산에 갑니다.",
+"requiredJamo": ["ㄱ", "ㅣ", "ㅊ", "ㅏ"]
+},
+{
+"targetWord": "버스",
+"definition": "많은 사람이 함께 타는 큰 자동차.",
+"exampleSentence": "정류장에서 ___를 기다립니다.",
+"requiredJamo": ["ㅂ", "ㅓ", "ㅅ", "ㅡ"]
+},
+{
+"targetWord": "다리",
+"definition": "걷거나 뛸 때 쓰는 몸의 아래쪽.",
+"exampleSentence": "오늘 너무 많이 걸어서 ___가 아픕니다.",
+"requiredJamo": ["ㄷ", "ㅏ", "ㄹ", "ㅣ"]
+},
+{
+"targetWord": "머리",
+"definition": "생각하는 곳이나 머리카락이 있는 곳.",
+"exampleSentence": "___가 아파서 약을 먹습니다.",
+"requiredJamo": ["ㅁ", "ㅓ", "ㄹ", "ㅣ"]
+},
+{
+"targetWord": "이마",
+"definition": "얼굴에서 눈 위에 있는 넓은 곳.",
+"exampleSentence": "열이 나는지 ___를 만져 봅니다.",
+"requiredJamo": ["ㅇ", "ㅣ", "ㅁ", "ㅏ"]
+},
+{
+"targetWord": "허리",
+"definition": "배와 등 사이 가운데 부분.",
+"exampleSentence": "무거운 것을 들어서 ___가 아픕니다.",
+"requiredJamo": ["ㅎ", "ㅓ", "ㄹ", "ㅣ"]
+},
+{
+"targetWord": "코",
+"definition": "냄새를 맡고 숨을 쉬는 곳.",
+"exampleSentence": "___로 좋은 꽃 냄새를 맡습니다.",
+"requiredJamo": ["ㅋ", "ㅗ"]
+},
+{
+"targetWord": "입",
+"definition": "밥을 먹고 말을 하는 곳.",
+"exampleSentence": "___을 크게 벌리고 노래를 합니다.",
+"requiredJamo": ["ㅇ", "ㅣ", "ㅂ"]
+},
+{
+"targetWord": "눈",
+"definition": "앞을 보는 곳.",
+"exampleSentence": "___을 감고 잠을 잡니다.",
+"requiredJamo": ["ㄴ", "ㅜ", "ㄴ"]
+},
+{
+"targetWord": "손",
+"definition": "물건을 잡을 때 쓰는 곳.",
+"exampleSentence": "밥을 먹기 전에 꼭 ___을 씻습니다.",
+"requiredJamo": ["ㅅ", "ㅗ", "ㄴ"]
+},
+{
+"targetWord": "발",
+"definition": "걷거나 뛸 때 땅에 닿는 곳.",
+"exampleSentence": "___에 아주 잘 맞는 신발을 샀습니다.",
+"requiredJamo": ["ㅂ", "ㅏ", "ㄹ"]
+},
+{
+"targetWord": "목",
+"definition": "머리와 몸을 이어주는 곳.",
+"exampleSentence": "물이 마시고 싶어서 ___이 마릅니다.",
+"requiredJamo": ["ㅁ", "ㅗ", "ㄱ"]
+},
+{
+"targetWord": "문",
+"definition": "방이나 집에 들어갈 때 여는 곳.",
+"exampleSentence": "방에 들어갈 때 ___을 엽니다.",
+"requiredJamo": ["ㅁ", "ㅜ", "ㄴ"]
+},
+{
+"targetWord": "방",
+"definition": "집 안에서 잠을 자거나 쉬는 곳.",
+"exampleSentence": "내 ___은 아주 깨끗합니다.",
+"requiredJamo": ["ㅂ", "ㅏ", "ㅇ"]
+},
+{
+"targetWord": "집",
+"definition": "가족과 함께 사는 곳.",
+"exampleSentence": "학교가 끝나고 빨리 ___으로 갑니다.",
+"requiredJamo": ["ㅈ", "ㅣ", "ㅂ"]
+},
+{
+"targetWord": "산",
+"definition": "나무가 많고 높은 곳.",
+"exampleSentence": "주말에 가족과 함께 ___에 올라갑니다.",
+"requiredJamo": ["ㅅ", "ㅏ", "ㄴ"]
+},
+{
+"targetWord": "달",
+"definition": "밤하늘에 뜨는 밝은 것.",
+"exampleSentence": "밤하늘에 둥글고 밝은 ___이 떴습니다.",
+"requiredJamo": ["ㄷ", "ㅏ", "ㄹ"]
+},
+{
+"targetWord": "비",
+"definition": "하늘에서 떨어지는 물.",
+"exampleSentence": "___가 많이 와서 우산을 씁니다.",
+"requiredJamo": ["ㅂ", "ㅣ"]
+},
+{
+"targetWord": "물",
+"definition": "마실 수 있고 씻을 때 쓰는 것.",
+"exampleSentence": "목이 말라서 시원한 ___을 마십니다.",
+"requiredJamo": ["ㅁ", "ㅜ", "ㄹ"]
+},
+{
+"targetWord": "불",
+"definition": "뜨겁고 밝은 것.",
+"exampleSentence": "요리할 때 뜨거운 ___을 조심하세요.",
+"requiredJamo": ["ㅂ", "ㅜ", "ㄹ"]
+},
+{
+"targetWord": "돈",
+"definition": "물건을 살 때 내는 것.",
+"exampleSentence": "가방을 사고 싶지만 ___이 없습니다.",
+"requiredJamo": ["ㄷ", "ㅗ", "ㄴ"]
+},
+{
+"targetWord": "길",
+"definition": "사람이나 차가 다니는 곳.",
+"exampleSentence": "___을 걸어서 학교에 갑니다.",
+"requiredJamo": ["ㄱ", "ㅣ", "ㄹ"]
+},
+{
+"targetWord": "차",
+"definition": "사람이 타고 다니는 자동차.",
+"exampleSentence": "길에 ___가 너무 많아서 복잡합니다.",
+"requiredJamo": ["ㅊ", "ㅏ"]
+},
+{
+"targetWord": "우산",
+"definition": "비가 올 때 쓰는 것.",
+"exampleSentence": "비가 올 것 같아서 ***을 챙깁니다.",
+"requiredJamo": ["ㅇ", "ㅜ", "ㅅ", "ㅏ", "ㄴ"]
+},
+{
+"targetWord": "가방",
+"definition": "물건이나 책을 넣어서 들고 다니는 것.",
+"exampleSentence": "*** 안에 한국어 책이 있습니다.",
+"requiredJamo": ["ㄱ", "ㅏ", "ㅂ", "ㅏ", "ㅇ"]
+},
+{
+"targetWord": "사람",
+"definition": "남자, 여자, 아이, 어른.",
+"exampleSentence": "공원에 산책하는 ___이 많습니다.",
+"requiredJamo": ["ㅅ", "ㅏ", "ㄹ", "ㅏ", "ㅁ"]
+},
+{
+"targetWord": "마음",
+"definition": "생각이나 감정이 있는 곳.",
+"exampleSentence": "그 친구는 다른 사람을 돕는 착한 ___을 가졌습니다.",
+"requiredJamo": ["ㅁ", "ㅏ", "ㅇ", "ㅡ", "ㅁ"]
+},
+{
+"targetWord": "이름",
+"definition": "사람이나 물건을 부르는 말.",
+"exampleSentence": "제 ___은 김민수입니다.",
+"requiredJamo": ["ㅇ", "ㅣ", "ㄹ", "ㅡ", "ㅁ"]
+},
+{
+"targetWord": "가을",
+"definition": "덥지도 춥지도 않은 시원한 계절.",
+"exampleSentence": "___에는 시원한 바람이 붑니다.",
+"requiredJamo": ["ㄱ", "ㅏ", "ㅇ", "ㅡ", "ㄹ"]
+},
+{
+"targetWord": "아침",
+"definition": "해가 뜨고 하루가 시작되는 때.",
+"exampleSentence": "매일 ___ 7시에 일어납니다.",
+"requiredJamo": ["ㅇ", "ㅏ", "ㅊ", "ㅣ", "ㅁ"]
+},
+{
+"targetWord": "점심",
+"definition": "아침과 저녁 사이.",
+"exampleSentence": "낮 12시에 식당에서 ___을 먹습니다.",
+"requiredJamo": ["ㅈ", "ㅓ", "ㅁ", "ㅅ", "ㅣ", "ㅁ"]
+},
+{
+"targetWord": "하늘",
+"definition": "위를 보면 보이는 넓고 푸른 곳.",
+"exampleSentence": "오늘 ___은 아주 맑고 파랗습니다.",
+"requiredJamo": ["ㅎ", "ㅏ", "ㄴ", "ㅡ", "ㄹ"]
+},
+{
+"targetWord": "바람",
+"definition": "공기가 움직이는 것. 시원합니다.",
+"exampleSentence": "밖에서 시원한 ___이 붑니다.",
+"requiredJamo": ["ㅂ", "ㅏ", "ㄹ", "ㅏ", "ㅁ"]
+},
+{
+"targetWord": "구름",
+"definition": "하늘에 떠 있는 하얀 것.",
+"exampleSentence": "파란 하늘에 하얀 ___이 떠 있습니다.",
+"requiredJamo": ["ㄱ", "ㅜ", "ㄹ", "ㅡ", "ㅁ"]
+},
+{
+"targetWord": "소리",
+"definition": "귀로 듣는 것.",
+"exampleSentence": "밖에서 큰 자동차 ___가 납니다.",
+"requiredJamo": ["ㅅ", "ㅗ", "ㄹ", "ㅣ"]
+},
+{
+"targetWord": "나이",
+"definition": "태어나서 지금까지 산 시간.",
+"exampleSentence": "우리 할아버지는 ___가 아주 많습니다.",
+"requiredJamo": ["ㄴ", "ㅏ", "ㅇ", "ㅣ"]
+},
+{
+"targetWord": "고기",
+"definition": "소, 돼지, 닭 등 먹을 수 있는 동물.",
+"exampleSentence": "불고기는 아주 맛있는 ___ 요리입니다.",
+"requiredJamo": ["ㄱ", "ㅗ", "ㄱ", "ㅣ"]
+},
+{
+"targetWord": "오리",
+"definition": "물 위를 헤엄치는 작은 새.",
+"exampleSentence": "강에서 ___가 헤엄을 칩니다.",
+"requiredJamo": ["ㅇ", "ㅗ", "ㄹ", "ㅣ"]
+},
+{
+"targetWord": "하루",
+"definition": "아침부터 밤까지의 시간.",
+"exampleSentence": "___는 모두 24시간입니다.",
+"requiredJamo": ["ㅎ", "ㅏ", "ㄹ", "ㅜ"]
+},
+{
+"targetWord": "오늘",
+"definition": "지금 지나가고 있는 하루.",
+"exampleSentence": "___은 날씨가 참 좋습니다.",
+"requiredJamo": ["ㅇ", "ㅗ", "ㄴ", "ㅡ", "ㄹ"]
+},
+{
+"targetWord": "지금",
+"definition": "바로 이 시간.",
+"exampleSentence": "___은 오후 3시입니다.",
+"requiredJamo": ["ㅈ", "ㅣ", "ㄱ", "ㅡ", "ㅁ"]
+},
+{
+"targetWord": "사진",
+"definition": "카메라로 찍은 그림 같은 것.",
+"exampleSentence": "친구들과 함께 재미있는 ___을 찍었습니다.",
+"requiredJamo": ["ㅅ", "ㅏ", "ㅈ", "ㅣ", "ㄴ"]
+}
+]

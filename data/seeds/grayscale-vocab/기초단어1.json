@@ -1,0 +1,162 @@
+[
+{
+"word": "집",
+"meaning": "가족이 함께 사는 곳입니다.",
+"exampleSentence": "학교가 끝나고 ___에 갑니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["산", "집", "바다", "학교"]
+},
+{
+"word": "학교",
+"meaning": "공부를 하는 곳입니다.",
+"exampleSentence": "아침에 ___에 갑니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["식당", "병원", "집", "학교"]
+},
+{
+"word": "밥",
+"meaning": "아침, 점심, 저녁에 먹는 것입니다.",
+"exampleSentence": "식당에서 맛있는 ___을 먹습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["책", "물", "밥", "옷"]
+},
+{
+"word": "물",
+"meaning": "목이 마를 때 마시는 것입니다.",
+"exampleSentence": "시원한 ___을 마십니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["불", "물", "빵", "밥"]
+},
+{
+"word": "엄마",
+"meaning": "나를 낳은 여자입니다.",
+"exampleSentence": "우리 ___는 요리를 아주 잘합니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["오빠", "아기", "엄마", "동생"]
+},
+{
+"word": "아빠",
+"meaning": "엄마와 결혼한 남자입니다.",
+"exampleSentence": "우리 ___는 매일 회사에 갑니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["아빠", "누나", "동생", "언니"]
+},
+{
+"word": "친구",
+"meaning": "나와 나이가 같고 친한 사람입니다.",
+"exampleSentence": "___와 함께 놀이터에서 재미있게 놉니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["할아버지", "선생님", "아기", "친구"]
+},
+{
+"word": "옷",
+"meaning": "몸에 입는 것입니다.",
+"exampleSentence": "날씨가 추워서 두꺼운 ___을 입습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["신발", "옷", "물", "밥"]
+},
+{
+"word": "책",
+"meaning": "글과 그림이 있는 것입니다.",
+"exampleSentence": "도서관에서 재미있는 ___을 읽습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["빵", "옷", "책", "물"]
+},
+{
+"word": "문",
+"meaning": "방에 들어갈 때 여는 것입니다.",
+"exampleSentence": "방에 들어가려고 ___을 엽니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["창문", "옷", "책", "문"]
+},
+{
+"word": "눈",
+"meaning": "얼굴에서 앞을 보는 곳입니다.",
+"exampleSentence": "책을 너무 많이 봐서 ___이 아픕니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["귀", "눈", "입", "코"]
+},
+{
+"word": "손",
+"meaning": "물건을 잡을 때 쓰는 곳입니다.",
+"exampleSentence": "밥을 먹기 전에 물로 ___을 씻습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["손", "머리", "발", "목"]
+},
+{
+"word": "발",
+"meaning": "걸을 때 땅에 닿는 곳입니다.",
+"exampleSentence": "따뜻한 양말을 ___에 신습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["눈", "손", "발", "코"]
+},
+{
+"word": "가방",
+"meaning": "물건을 넣어서 들고 다니는 것입니다.",
+"exampleSentence": "___에 책과 연필을 넣습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["모자", "가방", "옷", "신발"]
+},
+{
+"word": "신발",
+"meaning": "발에 신는 것입니다.",
+"exampleSentence": "밖으로 나갈 때 ___을 신습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["모자", "바지", "신발", "장갑"]
+},
+{
+"word": "빵",
+"meaning": "밀가루로 만들어서 먹는 것입니다.",
+"exampleSentence": "우유와 함께 달콤한 ___을 먹습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["밥", "빵", "고기", "물"]
+},
+{
+"word": "우유",
+"meaning": "소에서 나오는 하얀 마실 것입니다.",
+"exampleSentence": "아침에 빵과 ___를 먹습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["우유", "커피", "물", "주스"]
+},
+{
+"word": "사과",
+"meaning": "빨갛고 달콤한 과일입니다.",
+"exampleSentence": "과일 가게에서 빨간 ___를 삽니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["포도", "바나나", "사과", "수박"]
+},
+{
+"word": "모자",
+"meaning": "머리에 쓰는 것입니다.",
+"exampleSentence": "햇빛이 뜨거워서 ___를 씁니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["치마", "안경", "바지", "모자"]
+},
+{
+"word": "바지",
+"meaning": "다리에 입는 옷입니다.",
+"exampleSentence": "오늘은 치마 대신 ___를 입습니다.",
+"difficulty": "grayscale",
+"questionType": "fillBlank",
+"choices": ["구두", "치마", "바지", "모자"]
+}
+]

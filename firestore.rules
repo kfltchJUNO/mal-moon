@@ -1,0 +1,194 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 문제 데이터: 공개 읽기, 쓰기는 Admin SDK(시딩 스크립트)만
+    match /vocabulary_items/{itemId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 패시브 스킬 표시 데이터: 공개 읽기, 쓰기는 Admin SDK(시딩 스크립트)만
+    // 랭크 유효성 검증은 서버가 lib/skills.ts 코드 상수로 하므로 이 문서 자체는 신뢰 대상이 아님
+    match /skills/{skillId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 사냥터 스폰 데이터: 공개 읽기, 쓰기는 Admin SDK(시딩 스크립트)만
+    match /maps/{mapId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 장비 카탈로그: 공개 읽기, 쓰기는 Admin SDK(시딩 스크립트)만
+    match /equipment/{itemId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 단어 조합 챌린지 카탈로그: 공개 읽기, 쓰기는 Admin SDK(시딩 스크립트)만
+    // requiredJamo는 저장하지 않음 — targetWord에서 lib/hangul.ts로 매번 계산(lib/jamo.ts 참고)
+    match /wordChallenges/{challengeId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // writing 트랙 "오늘의 한 문장" 제시어 카탈로그: 공개 읽기, 쓰기는 Admin SDK(시딩 스크립트)만
+    match /writingPrompts/{promptId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 18단계: NPC 대사 줄별 발음 mp3 URL(관리자 업로드, /api/admin/audio/npc/upload만 씀).
+    // 대사 텍스트 자체는 Firestore에 없고(씬 파일에 하드코딩) 이 컬렉션은 오디오 URL만 담는다 —
+    // wordChallenges와 동일하게 공개 읽기, 쓰기는 Admin SDK(requireAdmin() 경유 API route)만.
+    match /npcVoiceLines/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 15단계: 도전 과제(업적) 카탈로그 — 공개 읽기, 쓰기는 Admin SDK(시딩 스크립트)만
+    // (기존 achievement/skill 등 카탈로그 컬렉션과 동일 원칙).
+    match /achievements/{achievementId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 16단계: 누적형 장비 보상 기준(티어별 필요 완성 개수 + 지급 등급) — 공개 읽기, 쓰기는
+    // Admin SDK(시딩 스크립트)만(기존 카탈로그 컬렉션과 동일 원칙).
+    match /wordChallengeRewardRules/{tier} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 명예의 전당 공개 통계: 전체 공개 읽기(로그인 여부 무관), 쓰기는 서버(battle/result,
+    // jamo/complete-challenge)만. users/{uid} 전체를 공개하지 않기 위한 최소 필드 전용 컬렉션.
+    match /leaderboardStats/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 12.18단계: 아이디/비밀번호 로그인용 username→uid 매핑. classRoster와 동일 원칙 —
+    // 클라이언트가 직접 읽거나 쓰지 않고, 중복 확인은 /api/auth/check-username(공개, 존재
+    // 여부만 반환), 실제 매핑 생성은 /api/auth/signup-username(Admin SDK, 인증 필요)만 수행.
+    match /usernames/{username} {
+      allow read: if false;
+      allow write: if false;
+    }
+
+    // 12.3단계: 관리자가 등록한 학번-트랙 매핑. 전부 Admin SDK(관리자 API route,
+    // /api/user/claim-roster)로만 접근 — 클라이언트가 직접 읽거나 쓰지 않음(기존 카탈로그
+    // 컬렉션과 동일 원칙). 학생 본인도 자기 학번 문서를 직접 조회하지 않고, 서버가 대신
+    // 조회해서 users/{uid}.track에 반영해준다.
+    match /classRoster/{studentId} {
+      allow read: if false;
+      allow write: if false;
+    }
+
+    // 유저 데이터: 본인만 읽기 가능, exp/gold/레벨은 서버(API route)만 갱신
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+
+      // 12.19단계(캐릭터 슬롯 구조 개편 2단계 — API 전환)부터 이 네 서브컬렉션은 더 이상 어떤
+      // API도 읽거나 쓰지 않는다 — 실제 진행도는 전부 trackProgress/{track} 하위로 옮겨갔다
+      // (아래 참고). 기존 데이터는 안전을 위해 삭제하지 않고 그대로 남겨뒀을 뿐이라 규칙도 함께
+      // 남겨둔다(죽은 경로, 읽기 자체는 계속 허용해도 위험 없음).
+      match /vocabProgress/{itemId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+
+      match /inventory/{itemId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+
+      match /jamoInventory/{jamoDocId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+
+      match /inkDroplets/{tier} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+
+      // 6단계: 커먼몹/미니몹 콤보 유효성 검증용 서버 전용 상태. 문서 ID = "quickBattle" | "miniMonster".
+      // 클라이언트가 보낸 comboCount를 신뢰하지 않고 이 문서의 이전 콤보/시각 기준으로 서버가 재계산한다.
+      // 12.19단계: 진행도(jamoInventory 등)와 달리 트랙과 무관한 서버 전용 방어 상태라 계정
+      // 단위(users/{uid})에 그대로 둔다 — trackProgress로 옮기지 않음(CLAUDE.md 참고).
+      match /comboState/{context} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+
+      // 7단계: 캐릭터 외형(계정당 최대 3슬롯). 생성/선택은 /api/character/create, /api/character/select만 수행.
+      match /characters/{characterId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+
+      // 12.17단계(캐릭터 슬롯 구조 개편 1단계)에서 스키마만 마련, 12.19단계(2단계 — API 전환)부터
+      // 전투/자모/장비/특성/스킬 API 전부가 실제로 이 문서를 읽고 쓴다. 문서 ID = Track.
+      match /trackProgress/{track} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+
+        // 12.19단계: users/{uid} 바로 아래 있던 진행도 서브컬렉션 4종이 여기로 옮겨왔다 —
+        // 위쪽의 동명 컬렉션(vocabProgress/inventory/jamoInventory/inkDroplets)은 이제 죽은
+        // 경로이고, 실제 읽기/쓰기는 전부 이 안쪽 경로를 통해 이뤄진다.
+        match /vocabProgress/{itemId} {
+          allow read: if request.auth != null && request.auth.uid == uid;
+          allow write: if false;
+        }
+
+        match /inventory/{itemId} {
+          allow read: if request.auth != null && request.auth.uid == uid;
+          allow write: if false;
+        }
+
+        match /jamoInventory/{jamoDocId} {
+          allow read: if request.auth != null && request.auth.uid == uid;
+          allow write: if false;
+        }
+
+        match /inkDroplets/{tier} {
+          allow read: if request.auth != null && request.auth.uid == uid;
+          allow write: if false;
+        }
+
+        // 15단계: 도전 과제 잠금해제 기록 — 계정 단위(users/{uid}/unlockedAchievements)가 아니라
+        // 트랙 단위로 둔 이유는 types/achievement.ts의 UnlockedAchievementDoc 주석 참고.
+        match /unlockedAchievements/{achievementId} {
+          allow read: if request.auth != null && request.auth.uid == uid;
+          allow write: if false;
+        }
+
+        // 15단계: 도감(몬스터) — 이 트랙에서 처음 처치한 몬스터 종만 기록.
+        match /defeatedMonsters/{monsterType} {
+          allow read: if request.auth != null && request.auth.uid == uid;
+          allow write: if false;
+        }
+
+        // 16단계: 누적형 장비 보상 — 티어별 단어 완성 누적 카운터. 문서 ID = JamoTier.
+        match /tierCompletionCounts/{tier} {
+          allow read: if request.auth != null && request.auth.uid == uid;
+          allow write: if false;
+        }
+      }
+
+      // writing 트랙: 제출 기록(3개 유형 공통). 기록은 /api/writing/*만 수행.
+      match /writingSubmissions/{entryId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+
+      // writing 트랙: 유형별 일일 제출 횟수 카운터. 문서 ID = WritingSubmissionType.
+      match /writingDailyCounts/{type} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+  }
+}

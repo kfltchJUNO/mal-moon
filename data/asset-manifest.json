@@ -1,0 +1,619 @@
+{
+  "generatedAt": "2026-08-17T23:34:32.235Z",
+  "characters": [
+    {
+      "file": "male_clothes_back.png",
+      "gender": "male",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "back",
+      "pose": "idle",
+      "sourceFile": "남성 기본복장(뒤).png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_clothes_right.png",
+      "gender": "male",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "right",
+      "pose": "idle",
+      "sourceFile": "남성 기본복장(우측).png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_clothes_walk_right.png",
+      "gender": "male",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "right",
+      "pose": "walk",
+      "sourceFile": "남성 기본복장(우측-걷기).png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_clothes_left.png",
+      "gender": "male",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "left",
+      "pose": "idle",
+      "sourceFile": "남성 기본복장(좌측).png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_clothes_walk_left.png",
+      "gender": "male",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "left",
+      "pose": "walk",
+      "sourceFile": "남성 기본복장(좌측-걷기).png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_clothes_front.png",
+      "gender": "male",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "front",
+      "pose": "idle",
+      "sourceFile": "남성 기본복장.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_body_sheet.png",
+      "gender": "male",
+      "assetType": "body",
+      "variant": null,
+      "direction": "all",
+      "pose": "sheet",
+      "sourceFile": "배경제거_남성 베이직(앞뒤좌우).png",
+      "background": "already-transparent"
+    },
+    {
+      "file": "female_clothes_back.png",
+      "gender": "female",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "back",
+      "pose": "idle",
+      "sourceFile": "여성 기본복장(뒤).png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_clothes_right.png",
+      "gender": "female",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "right",
+      "pose": "idle",
+      "sourceFile": "여성 기본복장(우측).png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_clothes_walk_front.png",
+      "gender": "female",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "front",
+      "pose": "walk",
+      "sourceFile": "여성 기본복장(정면걷기).png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_clothes_walk_left.png",
+      "gender": "female",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "left",
+      "pose": "walk",
+      "sourceFile": "여성 기본복장(좌측걷기).png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_clothes_front.png",
+      "gender": "female",
+      "assetType": "clothes",
+      "variant": null,
+      "direction": "front",
+      "pose": "idle",
+      "sourceFile": "여성 기본복장.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_body_sheet.png",
+      "gender": "female",
+      "assetType": "body",
+      "variant": null,
+      "direction": "all",
+      "pose": "sheet",
+      "sourceFile": "여성 베이직(앞뒤좌우).png",
+      "background": "gray-keyed"
+    },
+    {
+      "file": "male_outfit_lv1.png",
+      "gender": "male",
+      "assetType": "outfit",
+      "variant": 1,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남성 복장1.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_outfit_lv2.png",
+      "gender": "male",
+      "assetType": "outfit",
+      "variant": 2,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남성 복장2.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_outfit_lv3.png",
+      "gender": "male",
+      "assetType": "outfit",
+      "variant": 3,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남성 복장3.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_outfit_lv1.png",
+      "gender": "female",
+      "assetType": "outfit",
+      "variant": 1,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여성 복장1.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_outfit_lv2.png",
+      "gender": "female",
+      "assetType": "outfit",
+      "variant": 2,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여성 복장2.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_outfit_lv3.png",
+      "gender": "female",
+      "assetType": "outfit",
+      "variant": 3,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여성 복장3.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_hair_01.png",
+      "gender": "male",
+      "assetType": "hair",
+      "variant": 1,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남자-더벅머리.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_hair_02.png",
+      "gender": "male",
+      "assetType": "hair",
+      "variant": 2,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남자-땋은머리.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_hair_03.png",
+      "gender": "male",
+      "assetType": "hair",
+      "variant": 3,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남자-상투머리.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_hair_04.png",
+      "gender": "male",
+      "assetType": "hair",
+      "variant": 4,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남자-승려풍.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_hair_01.png",
+      "gender": "female",
+      "assetType": "hair",
+      "variant": 1,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여자-긴머리.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_hair_02.png",
+      "gender": "female",
+      "assetType": "hair",
+      "variant": 2,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여자-단발.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_hair_03.png",
+      "gender": "female",
+      "assetType": "hair",
+      "variant": 3,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여자-양갈래.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_hair_04.png",
+      "gender": "female",
+      "assetType": "hair",
+      "variant": 4,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여자-쪽머리.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_eye_01.png",
+      "gender": "male",
+      "assetType": "eye",
+      "variant": 1,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남자-기본.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_eye_02.png",
+      "gender": "male",
+      "assetType": "eye",
+      "variant": 2,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남자-자신감.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_eye_03.png",
+      "gender": "male",
+      "assetType": "eye",
+      "variant": 3,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남자-장난기.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "male_eye_04.png",
+      "gender": "male",
+      "assetType": "eye",
+      "variant": 4,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "남자-졸린눈.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_eye_01.png",
+      "gender": "female",
+      "assetType": "eye",
+      "variant": 1,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여자-기본.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_eye_02.png",
+      "gender": "female",
+      "assetType": "eye",
+      "variant": 2,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여자-날카로운.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_eye_03.png",
+      "gender": "female",
+      "assetType": "eye",
+      "variant": 3,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여자-졸린눈.png",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "female_eye_04.png",
+      "gender": "female",
+      "assetType": "eye",
+      "variant": 4,
+      "direction": null,
+      "pose": null,
+      "sourceFile": "여자-초롱.png",
+      "background": "magenta-keyed"
+    }
+  ],
+  "monsters": [
+    {
+      "file": "monster_tier1_ttejaengi_daltokki.png",
+      "sortIndex": 1,
+      "tierLevel": 1,
+      "tierName": "beginner",
+      "tier": "초급",
+      "monsterName": "떼쟁이달토끼",
+      "sourceFile": "1_초급_떼쟁이달토끼.png",
+      "background": "ai-removed"
+    },
+    {
+      "file": "monster_tier1_saenaegi_dokkaebi.png",
+      "sortIndex": 1,
+      "tierLevel": 1,
+      "tierName": "beginner",
+      "tier": "초급",
+      "monsterName": "새내기도깨비",
+      "sourceFile": "1_초급_새내기도깨비.png",
+      "background": "ai-removed"
+    },
+    {
+      "file": "monster_tier2_gilireun_gumiho.png",
+      "sortIndex": 2,
+      "tierLevel": 2,
+      "tierName": "intermediate",
+      "tier": "중급",
+      "monsterName": "길잃은구미호",
+      "sourceFile": "2_중급_길잃은구미호.png",
+      "background": "ai-removed"
+    },
+    {
+      "file": "monster_tier2_jangnankkureogi_jangseung.png",
+      "sortIndex": 2,
+      "tierLevel": 2,
+      "tierName": "intermediate",
+      "tier": "중급",
+      "monsterName": "장난꾸러기장승",
+      "sourceFile": "2_중급_장난꾸러기장승.png",
+      "background": "ai-removed"
+    },
+    {
+      "file": "monster_tier3_gaeeureun_jeoseungsaja.png",
+      "sortIndex": 3,
+      "tierLevel": 3,
+      "tierName": "advanced",
+      "tier": "고급",
+      "monsterName": "게으른저승사자",
+      "sourceFile": "3_고급_게으른저승사자.png",
+      "background": "ai-removed"
+    },
+    {
+      "file": "monster_tier3_bawi_sansillyeong.png",
+      "sortIndex": 3,
+      "tierLevel": 3,
+      "tierName": "advanced",
+      "tier": "고급",
+      "monsterName": "바위산신령",
+      "sourceFile": "3_고급_바위산신령.png",
+      "background": "ai-removed"
+    },
+    {
+      "file": "monster_tier4_meokmul_bulgasari.png",
+      "sortIndex": 4,
+      "tierLevel": 4,
+      "tierName": "boss",
+      "tier": "최상급",
+      "monsterName": "먹물불가사리",
+      "sourceFile": "4_최상급_먹물불가사리.png",
+      "background": "ai-removed"
+    },
+    {
+      "file": "monster_tier4_jisigui_bulgasari.png",
+      "sortIndex": 4,
+      "tierLevel": 4,
+      "tierName": "boss",
+      "tier": "최상급",
+      "monsterName": "지식의불가사리",
+      "sourceFile": "4_최상급_지식의불가사리.png",
+      "background": "ai-removed"
+    }
+  ],
+  "tilesets": [
+    {
+      "file": "고급사냥터-폐허유적(레이어이미지).png",
+      "sourceFile": "고급사냥터-폐허유적(레이어이미지).png",
+      "width": 2816,
+      "height": 1536,
+      "background": "no-magenta-passthrough"
+    },
+    {
+      "file": "고급사냥터-폐허유적.png",
+      "sourceFile": "고급사냥터-폐허유적.png",
+      "width": 2752,
+      "height": 1536,
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "구름산성.png",
+      "sourceFile": "구름산성.png",
+      "width": 2048,
+      "height": 2048,
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "달빛나루.png",
+      "sourceFile": "달빛나루.png",
+      "width": 2816,
+      "height": 1536,
+      "background": "no-magenta-passthrough"
+    },
+    {
+      "file": "불꽃대장간마을.png",
+      "sourceFile": "불꽃대장간마을.png",
+      "width": 2752,
+      "height": 1536,
+      "background": "no-magenta-passthrough"
+    },
+    {
+      "file": "중급사냥터-오래된숲(레이어이미지).png",
+      "sourceFile": "중급사냥터-오래된숲(레이어이미지).png",
+      "width": 2816,
+      "height": 1536,
+      "background": "no-magenta-passthrough"
+    },
+    {
+      "file": "중급사냥터-오래된숲.png",
+      "sourceFile": "중급사냥터-오래된숲.png",
+      "width": 2816,
+      "height": 1536,
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "첫마을.png",
+      "sourceFile": "첫마을.png",
+      "width": 2816,
+      "height": 1536,
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "초급사냥터-마을근교들판.png",
+      "sourceFile": "초급사냥터-마을근교들판.png",
+      "width": 2816,
+      "height": 1536,
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "최상급사냥터-시련의탑(레이어이미지).png",
+      "sourceFile": "최상급사냥터-시련의탑(레이어이미지).png",
+      "width": 2816,
+      "height": 1536,
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "최상급사냥터-시련의탑.png",
+      "sourceFile": "최상급사냥터-시련의탑.png",
+      "width": 2816,
+      "height": 1536,
+      "background": "magenta-keyed"
+    }
+  ],
+  "ui": [
+    {
+      "file": "title_logo.png",
+      "sourceFile": "title_logo.png",
+      "background": "magenta-keyed"
+    }
+  ],
+  "commonMonsters": [
+    {
+      "file": "monster_common_ttejaengi_daltokki.png",
+      "sourceFile": "커먼-토끼.png",
+      "slug": "ttejaengi_daltokki",
+      "name": "토끼",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "monster_common_saenaegi_dokkaebi.png",
+      "sourceFile": "커먼-요괴.png",
+      "slug": "saenaegi_dokkaebi",
+      "name": "요괴",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "monster_common_gilireun_gumiho.png",
+      "sourceFile": "커먼-여우.png",
+      "slug": "gilireun_gumiho",
+      "name": "여우",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "monster_common_jangnankkureogi_jangseung.png",
+      "sourceFile": "커먼-허수아비.png",
+      "slug": "jangnankkureogi_jangseung",
+      "name": "허수아비",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "monster_common_gaeeureun_jeoseungsaja.png",
+      "sourceFile": "커먼-유령.png",
+      "slug": "gaeeureun_jeoseungsaja",
+      "name": "유령",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "monster_common_bawi_sansillyeong.png",
+      "sourceFile": "커먼-바위정령.png",
+      "slug": "bawi_sansillyeong",
+      "name": "바위정령",
+      "background": "magenta-keyed"
+    }
+  ],
+  "inkDroplets": [
+    {
+      "file": "ink_droplet_beginner.png",
+      "sourceFile": "먹물방울(초급).png",
+      "tier": "beginner",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "ink_droplet_intermediate.png",
+      "sourceFile": "먹물방울(중급).png",
+      "tier": "intermediate",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "ink_droplet_advanced.png",
+      "sourceFile": "먹물방울(고급).png",
+      "tier": "advanced",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "ink_droplet_topTier.png",
+      "sourceFile": "먹물방울(최상급).png",
+      "tier": "topTier",
+      "background": "magenta-keyed"
+    }
+  ],
+  "weapons": [
+    {
+      "file": "brush_common.png",
+      "sourceFile": "대형붓_커먼.png",
+      "rarity": "common",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "brush_rare.png",
+      "sourceFile": "대형붓_레어.png",
+      "rarity": "rare",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "brush_epic.png",
+      "sourceFile": "대형붓_에픽.png",
+      "rarity": "epic",
+      "background": "magenta-keyed"
+    },
+    {
+      "file": "brush_legendary.png",
+      "sourceFile": "대형붓_레전더리.png",
+      "rarity": "legendary",
+      "background": "magenta-keyed"
+    }
+  ]
+}

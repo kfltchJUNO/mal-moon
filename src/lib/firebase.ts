@@ -2,6 +2,7 @@
 import { getApps, initializeApp, type FirebaseOptions } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getDatabase } from "firebase/database";
+import { getAuth } from "firebase/auth";
 
 const firebaseConfig: FirebaseOptions = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -17,4 +18,5 @@ const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 // RTDB는 마을 씬의 실시간 유저 위치/presence 전용 (CLAUDE.md 참고)
 export const rtdb = getDatabase(app);
+export const auth = getAuth(app);
 export default app;

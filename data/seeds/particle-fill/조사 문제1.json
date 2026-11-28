@@ -1,0 +1,142 @@
+[
+{
+"contentType": "particleFill",
+"sentence": "가방___ 작아요.",
+"correctAnswer": "이",
+"choices": ["은", "를", "이", "가"],
+"explanation": "앞에 오는 말에 받침이 있어서 '이'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "사과___ 싸요.",
+"correctAnswer": "가",
+"choices": ["가", "를", "이", "은"],
+"explanation": "앞에 오는 말에 받침이 없어서 '가'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "물___ 마셔요.",
+"correctAnswer": "을",
+"choices": ["에", "을", "가", "는"],
+"explanation": "앞에 오는 말에 받침이 있어서 '을'을 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "우유___ 사요.",
+"correctAnswer": "를",
+"choices": ["이", "은", "도", "를"],
+"explanation": "앞에 오는 말에 받침이 없어서 '를'을 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "저___ 학생이에요.",
+"correctAnswer": "는",
+"choices": ["는", "이", "을", "가"],
+"explanation": "앞에 오는 말에 받침이 없어서 '는'을 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "선생님___ 한국 사람이에요.",
+"correctAnswer": "은",
+"choices": ["를", "은", "가", "에"],
+"explanation": "앞에 오는 말에 받침이 있어서 '은'을 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "학교___ 가요.",
+"correctAnswer": "에",
+"choices": ["에", "를", "이", "은"],
+"explanation": "가는 곳을 말할 때 '에'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "아침___ 일어나요.",
+"correctAnswer": "에",
+"choices": ["가", "을", "에", "는"],
+"explanation": "시간을 말할 때 '에'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "동생___ 자요.",
+"correctAnswer": "이",
+"choices": ["이", "를", "는", "에"],
+"explanation": "앞에 오는 말에 받침이 있어서 '이'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "나비___ 예뻐요.",
+"correctAnswer": "가",
+"choices": ["은", "가", "을", "도"],
+"explanation": "앞에 오는 말에 받침이 없어서 '가'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "밥___ 먹어요.",
+"correctAnswer": "을",
+"choices": ["가", "는", "에", "을"],
+"explanation": "앞에 오는 말에 받침이 있어서 '을'을 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "바지___ 입어요.",
+"correctAnswer": "를",
+"choices": ["이", "를", "은", "가"],
+"explanation": "앞에 오는 말에 받침이 없어서 '를'을 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "책___ 비싸요.",
+"correctAnswer": "은",
+"choices": ["를", "가", "에", "은"],
+"explanation": "앞에 오는 말에 받침이 있어서 '은'을 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "친구___ 집에 와요.",
+"correctAnswer": "는",
+"choices": ["는", "이", "을", "도"],
+"explanation": "앞에 오는 말에 받침이 없어서 '는'을 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "식당___ 가요.",
+"correctAnswer": "에",
+"choices": ["을", "가", "은", "에"],
+"explanation": "가는 곳을 말할 때 '에'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "친구도 가요. 저___ 가요.",
+"correctAnswer": "도",
+"choices": ["을", "도", "이", "를"],
+"explanation": "앞의 말과 똑같다는 뜻을 말할 때 '도'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "수박___ 커요.",
+"correctAnswer": "이",
+"choices": ["를", "이", "는", "에"],
+"explanation": "앞에 오는 말에 받침이 있어서 '이'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "신발___ 신어요.",
+"correctAnswer": "을",
+"choices": ["은", "가", "을", "에"],
+"explanation": "앞에 오는 말에 받침이 있어서 '을'을 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "밤___ 책을 읽어요.",
+"correctAnswer": "에",
+"choices": ["이", "를", "에", "는"],
+"explanation": "시간을 말할 때 '에'를 씁니다."
+},
+{
+"contentType": "particleFill",
+"sentence": "사과를 사요. 포도___ 사요.",
+"correctAnswer": "도",
+"choices": ["도", "가", "는", "이"],
+"explanation": "앞의 말과 똑같다는 뜻을 말할 때 '도'를 씁니다."
+}
+]

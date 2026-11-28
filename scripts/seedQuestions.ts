@@ -1,9 +1,12 @@
 // 문제 데이터 시딩 스크립트 (Admin SDK, 서버사이드 전용 실행)
 // 사용법: package.json의 "seed" 스크립트 참고
-import "dotenv/config";
+import { config } from "dotenv";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { adminDb } from "../src/lib/firebaseAdmin";
+
+config({ path: path.resolve(process.cwd(), ".env.local") });
+
+import { getAdminDb } from "../src/lib/firebaseAdmin";
 
 type QuestionType = "fillBlank";
 
@@ -30,6 +33,7 @@ async function seed(fileName: string) {
 
   console.log(`[seed] ${fileName}: ${items.length}개 항목 로드`);
 
+  const adminDb = getAdminDb();
   const batch = adminDb.batch();
   for (const item of items) {
     if (!item.choices.includes(item.word)) {

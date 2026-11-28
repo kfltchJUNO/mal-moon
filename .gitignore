@@ -34,3 +34,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 콘텐츠 품질 검사 리포트 (scripts/checkContentQuality.ts 산출물, 검토용 — 커밋 대상 아님)
+/report.json
+
+# 원본 원화/음원(491MB) — ingest 스크립트 입력용, public/assets/에 처리된 결과만 커밋
+/data/raw-assets/
+
+# 배포/로컬 로그
+deploy_log.txt
+*.log
+
+# 개인 Claude Code 설정(로컬 권한 등) — launch.json/skills는 공유
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# 임시 크롭/검증 산출물
+.tmp-*/
+scripts/_tmp_*

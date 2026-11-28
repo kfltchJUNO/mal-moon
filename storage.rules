@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // 대규모 확장 3단계: 단어 조합 챌린지 발음 mp3. 공개 재생(누구나 read), 쓰기는 전부 차단
+    // — 실제 업로드는 Admin SDK(서버 API route)로만 하고, Admin SDK는 이 규칙을 우회하므로
+    // 정상 동작한다. Firestore의 "공개 읽기, 쓰기는 Admin SDK만" 원칙(firestore.rules)과 동일 철학.
+    match /pronunciation-audio/{fileName} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 18단계: NPC 대사 줄별 발음 mp3 — 위와 동일 철학(공개 재생, 업로드는 Admin SDK만).
+    match /npc-voice/{fileName} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
